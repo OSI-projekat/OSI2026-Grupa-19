@@ -15,7 +15,14 @@ function(enable_project_warnings target)
     endif()
 endfunction()
 
-foreach(mod ulaz clanovi common zaposleni)
+add_library(common STATIC
+    src/common/Konfiguracija.cpp
+)
+target_include_directories(common PUBLIC src/common)
+enable_project_warnings(common)
+
+foreach(mod ulaz clanovi zaposleni)
     add_executable(${mod} src/${mod}/main.cpp)
+    target_link_libraries(${mod} PRIVATE common)
     enable_project_warnings(${mod})
 endforeach()
