@@ -1,6 +1,8 @@
 #include "Konfiguracija.h"
+#include "Dogadjaji.h"
 
 #include <iostream>
+#include <string>
 
 int main()
 {
@@ -16,5 +18,15 @@ int main()
               << konfiguracija.getRokPotvrdeMinuti()
               << " min.\n";
 
+    obradiVremenskeDogadjaje();
+
+    std::string izbor;
+    while(true){
+        std::cout << "\n0 - Izlaz: ";
+        if(!std::getline(std::cin, izbor) || izbor == "0") {
+            break;
+        }
+        obradiVremenskeDogadjaje();
+    }
     return 0;
 }

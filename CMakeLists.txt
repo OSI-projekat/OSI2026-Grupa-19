@@ -10,6 +10,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 function(enable_project_warnings target)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /utf-8)
+        target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)       
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
     endif()
@@ -17,6 +18,8 @@ endfunction()
 
 add_library(common STATIC
     src/common/Konfiguracija.cpp
+    src/common/Vrijeme.cpp
+    src/common/Dogadjaji.cpp
 )
 target_include_directories(common PUBLIC src/common)
 enable_project_warnings(common)
