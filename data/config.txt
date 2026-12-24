@@ -1,0 +1,3 @@
+# Podrazumijevani parametri
+max_kapacitet=50
+rok_potvrde_liste_cekanja_minuti=30
