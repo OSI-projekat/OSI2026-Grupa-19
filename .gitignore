@@ -1,1 +1,10 @@
 .DS_Store
+
+#Ignorisi generisane racune, ali zadrzi prazan folder data/racuni
+data/racuni/*
+!data/racuni/.gitkeep
+
+build/
+cmake-build-*/
+.vs/
+out/
