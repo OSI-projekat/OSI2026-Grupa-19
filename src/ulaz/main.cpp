@@ -18,7 +18,7 @@ int main()
               << konfiguracija.getRokPotvrdeMinuti()
               << " min.\n";
 
-    obradiVremenskeDogadjaje();
+    dogadjaji::obradiVremenskeDogadjaje();
 
     std::string izbor;
     while(true){
@@ -26,7 +26,7 @@ int main()
         if(!std::getline(std::cin, izbor) || izbor == "0") {
             break;
         }
-        obradiVremenskeDogadjaje();
+        dogadjaji::obradiVremenskeDogadjaje();
     }
     return 0;
 }

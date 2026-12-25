@@ -2,13 +2,21 @@
 #include <iomanip>
 #include <sstream>
 #include <cmath>
+#include <stdexcept>
+
+namespace vrijeme {
+  static std::tm uLokalnoVrijeme(std::time_t t) {
+  std::tm *lokalno = std::localtime(&t);
+  if (lokalno == nullptr) throw std::runtime_error("Neispravno vrijeme.");
+  return *lokalno;
+}
 
 std::time_t trenutnoVrijeme() {
   return std::time(nullptr);
 }
 
 std::string formatirajVrijeme(std::time_t vrijeme) {
-  std::tm lokalno = *std::localtime(&vrijeme);
+  std::tm lokalno = uLokalnoVrijeme(vrijeme);
   std::ostringstream tok;
   tok << std::put_time(&lokalno, "%d.%m.%Y. %H:%M");
   return tok.str();
@@ -31,7 +39,7 @@ bool parsirajVrijeme(const std::string &str, std::time_t &rezultat) {
   lokalno.tm_isdst = -1;
   lokalno.tm_hour = sati;
   lokalno.tm_min = minuti;
-  std::time_t lokalnoVrijeme = mktime(&lokalno);
+  std::time_t lokalnoVrijeme = std::mktime(&lokalno);
   if (lokalnoVrijeme == -1) return false;
   if(lokalno.tm_mday != dan || lokalno.tm_mon != mjesec - 1 || lokalno.tm_year != godina - 1900 || lokalno.tm_hour != sati || lokalno.tm_min != minuti) return false;
   else rezultat = lokalnoVrijeme;
@@ -39,7 +47,7 @@ bool parsirajVrijeme(const std::string &str, std::time_t &rezultat) {
 }
 
 std::string formatirajDatum(std::time_t vrijeme) {
-  std::tm lokalno = *std::localtime(&vrijeme);
+  std::tm lokalno = uLokalnoVrijeme(vrijeme);
   std::ostringstream tok;
   tok << std::put_time(&lokalno, "%d.%m.%Y.");
   return tok.str();
@@ -58,21 +66,21 @@ long long razlikaUSatima(std::time_t od, std::time_t doVremena) {
 }
 
 bool istiDan(std::time_t a, std::time_t b) {
-  std::tm aVrijeme = *std::localtime(&a);
-  std::tm bVrijeme = *std::localtime(&b);
+  std::tm aVrijeme = uLokalnoVrijeme(a);
+  std::tm bVrijeme = uLokalnoVrijeme(b);
   return (aVrijeme.tm_mday == bVrijeme.tm_mday && aVrijeme.tm_mon == bVrijeme.tm_mon && aVrijeme.tm_year == bVrijeme.tm_year);
 }
 
 std::time_t dodajDane(std::time_t vrijeme, int brojDana) {
-  std::tm lokalno = *std::localtime(&vrijeme);
+  std::tm lokalno = uLokalnoVrijeme(vrijeme);
   lokalno.tm_mday += brojDana;
   lokalno.tm_isdst = -1;
   return std::mktime(&lokalno);
 }
 
 long razlikaUDanima(std::time_t od, std::time_t doVremena) {
-  std::tm vrijemeOd = *std::localtime(&od);
-  std::tm vrijemeDo= *std::localtime(&doVremena);
+  std::tm vrijemeOd = uLokalnoVrijeme(od);
+  std::tm vrijemeDo= uLokalnoVrijeme(doVremena);
 
   vrijemeOd.tm_hour = 12;
   vrijemeOd.tm_min = 0;
@@ -89,4 +97,5 @@ long razlikaUDanima(std::time_t od, std::time_t doVremena) {
 
 
   return std::lround((drugo - prvo)/86400.0);
+  }
 }
