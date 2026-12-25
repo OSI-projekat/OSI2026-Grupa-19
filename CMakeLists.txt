@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 project(OSI2026_Grupa19 LANGUAGES CXX)
 
-# Jedinstven C++ standard na svim platformama
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Warning flagovi prilagođeni kompajleru
+find_package(Threads REQUIRED)
+
 function(enable_project_warnings target)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /utf-8)
@@ -17,8 +17,13 @@ endfunction()
 
 add_library(common STATIC
     src/common/Konfiguracija.cpp
+    src/common/FormatPodatka.cpp
+    src/common/ZakljucavanjeFajla.cpp
+    src/common/SkladisteFajlova.cpp
+    src/common/RezervnaKopija.cpp
 )
 target_include_directories(common PUBLIC src/common)
+target_link_libraries(common PUBLIC Threads::Threads)
 enable_project_warnings(common)
 
 foreach(mod ulaz clanovi zaposleni)
