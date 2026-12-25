@@ -22,6 +22,7 @@ add_library(common STATIC
     src/common/Dogadjaji.cpp
     src/common/Unos.cpp
     src/common/Lozinka.cpp
+    src/common/Sha256.cpp
 )
 target_include_directories(common PUBLIC src/common)
 enable_project_warnings(common)
