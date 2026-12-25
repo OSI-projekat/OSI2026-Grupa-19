@@ -20,6 +20,7 @@ add_library(common STATIC
     src/common/Konfiguracija.cpp
     src/common/Vrijeme.cpp
     src/common/Dogadjaji.cpp
+    src/common/Unos.cpp
 )
 target_include_directories(common PUBLIC src/common)
 enable_project_warnings(common)
