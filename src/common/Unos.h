@@ -4,6 +4,7 @@
 #include <vector>
 
 namespace unos {
+  void podesiKonzolu();
   int unesiCijeliBroj(const std::string &poruka, int najmanji, int najveci);
   std::string unesiOpcioniTekst(const std::string &poruka);
   std::string unesiTekst(const std::string &poruka);

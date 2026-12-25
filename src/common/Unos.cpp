@@ -4,7 +4,19 @@
 #include <algorithm>
 #include "Vrijeme.h"
 
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 namespace unos {
+  void podesiKonzolu() {
+    #ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    #endif
+  }
+
   static std::string ukloniRazmake(const std::string &tekst) {
     std::size_t pocetak = tekst.find_first_not_of(" \t\r");
     if(pocetak == std::string::npos) return "";
