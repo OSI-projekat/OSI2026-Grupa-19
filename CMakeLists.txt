@@ -30,6 +30,8 @@ add_library(common STATIC
     src/common/Unos.cpp
     src/common/Lozinka.cpp
     src/common/Sha256.cpp
+    src/common/KorisnickiNalog.cpp
+    src/common/UpravljanjeNalozima.cpp
 )
 target_include_directories(common PUBLIC src/common)
 target_link_libraries(common PUBLIC Threads::Threads)
