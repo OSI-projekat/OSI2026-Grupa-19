@@ -1,9 +1,44 @@
 #include "Konfiguracija.h"
 #include "Dogadjaji.h"
 #include "Unos.h"
+#include "UpravljanjeNalozima.h"
 
 #include <iostream>
+#include <optional>
 #include <stdexcept>
+
+namespace
+{
+    void prikaziMeniClana(const KorisnickiNalog& nalog)
+    {
+        if (nalog.getUloga() != "clan")
+        {
+            std::cout << "Greška: nemate pristup meniju za članove.\n";
+            return;
+        }
+
+        while (true)
+        {
+            int izbor = unos::prikaziMeni(
+                "Glavni meni - Član (" + nalog.getKorisnickoIme() + ")",
+                {
+                    "Grupni treninzi",
+                    "Personalni treninzi",
+                    "Pregled napretka",
+                    "Obavještenja"
+                },
+                "Odjava");
+
+            if (izbor == 0)
+            {
+                break;
+            }
+
+            dogadjaji::obradiVremenskeDogadjaje();
+            std::cout << "Ova opcija još nije dostupna.\n";
+        }
+    }
+}
 
 int main()
 {
@@ -34,7 +69,11 @@ int main()
             }
 
             dogadjaji::obradiVremenskeDogadjaje();
-            std::cout << "Ova opcija još nije dostupna.\n";
+            std::optional<KorisnickiNalog> prijavljeni = UpravljanjeNalozima::prijaviSe("clanovi");
+            if (prijavljeni.has_value())
+            {
+                prikaziMeniClana(prijavljeni.value());
+            }
         }
     }
     catch (const std::exception &greska)

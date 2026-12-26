@@ -1,9 +1,128 @@
 #include "Konfiguracija.h"
 #include "Dogadjaji.h"
 #include "Unos.h"
+#include "UpravljanjeNalozima.h"
 
 #include <iostream>
+#include <optional>
 #include <stdexcept>
+
+namespace
+{
+    void prikaziMeniRecepcionera(const KorisnickiNalog& nalog)
+    {
+        if (nalog.getUloga() != "recepcija")
+        {
+            std::cout << "Greška: nemate pristup meniju za recepcionera.\n";
+            return;
+        }
+
+        while (true)
+        {
+            int izbor = unos::prikaziMeni(
+                "Glavni meni - Recepcioner (" + nalog.getKorisnickoIme() + ")",
+                {
+                    "Registracija novog člana",
+                    "Izmjena podataka i lozinke člana",
+                    "Evidentiranje uplate članarine",
+                    "Zamrzavanje članarine",
+                    "Prebacivanje preostalih termina kod drugog trenera"
+                },
+                "Odjava");
+
+            if (izbor == 0)
+            {
+                break;
+            }
+
+            dogadjaji::obradiVremenskeDogadjaje();
+            std::cout << "Ova opcija još nije dostupna.\n";
+        }
+    }
+
+    void prikaziMeniTrenera(const KorisnickiNalog& nalog)
+    {
+        if (nalog.getUloga() != "trener")
+        {
+            std::cout << "Greška: nemate pristup meniju za trenera.\n";
+            return;
+        }
+
+        while (true)
+        {
+            int izbor = unos::prikaziMeni(
+                "Glavni meni - Trener (" + nalog.getKorisnickoIme() + ")",
+                {
+                    "Raspored grupnih treninga",
+                    "Evidentiranje prisustva",
+                    "Zahtjevi za zamjenu trenera",
+                    "Dostupnost za personalne treninge",
+                    "Zahtjevi za personalne treninge",
+                    "Evidencija napretka članova",
+                    "Obavještenja"
+                },
+                "Odjava");
+
+            if (izbor == 0)
+            {
+                break;
+            }
+
+            dogadjaji::obradiVremenskeDogadjaje();
+            std::cout << "Ova opcija još nije dostupna.\n";
+        }
+    }
+
+    void prikaziMeniUprave(const KorisnickiNalog& nalog)
+    {
+        if (nalog.getUloga() != "uprava")
+        {
+            std::cout << "Greška: nemate pristup meniju za upravu.\n";
+            return;
+        }
+
+        while (true)
+        {
+            int izbor = unos::prikaziMeni(
+                "Glavni meni - Uprava (" + nalog.getKorisnickoIme() + ")",
+                {
+                    "Upravljanje paketima članarina",
+                    "Zahtjevi za zamjenu trenera",
+                    "Izvještaji i statistika",
+                    "Upravljanje nalozima zaposlenih"
+                },
+                "Odjava");
+
+            if (izbor == 0)
+            {
+                break;
+            }
+
+            dogadjaji::obradiVremenskeDogadjaje();
+            std::cout << "Ova opcija još nije dostupna.\n";
+        }
+    }
+
+    void prikaziMeniZaposlenog(const KorisnickiNalog& nalog)
+    {
+        if (nalog.getUloga() == "recepcija")
+        {
+            prikaziMeniRecepcionera(nalog);
+        }
+        else if (nalog.getUloga() == "trener")
+        {
+            prikaziMeniTrenera(nalog);
+        }
+        else if (nalog.getUloga() == "uprava")
+        {
+            prikaziMeniUprave(nalog);
+        }
+        else
+        {
+            std::cout << "Greška: nemate pristup Programu za zaposlene.\n";
+        }
+    }
+}
 
 int main()
 {
@@ -23,6 +142,7 @@ int main()
     try
     {
         dogadjaji::obradiVremenskeDogadjaje();
+        UpravljanjeNalozima::provjeriInicijalnogAdmina();
 
         while (true)
         {
@@ -33,7 +153,11 @@ int main()
             }
 
             dogadjaji::obradiVremenskeDogadjaje();
-            std::cout << "Ova opcija još nije dostupna.\n";
+            std::optional<KorisnickiNalog> prijavljeni = UpravljanjeNalozima::prijaviSe("zaposleni");
+            if (prijavljeni.has_value())
+            {
+                prikaziMeniZaposlenog(prijavljeni.value());
+            }
         }
     }
     catch (const std::exception &greska)
