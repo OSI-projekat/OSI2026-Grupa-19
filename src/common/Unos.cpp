@@ -69,8 +69,7 @@ namespace unos {
     while(true){
     std::string linija = procitajLiniju(poruka);
     std::replace(linija.begin(), linija.end(), ',', '.');
-    if(linija.find_first_not_of("0123456789.") != std::string::npos) {
-      std::cout << "Greška: unesite broj, npr. 49,50.\n";
+    if(linija.find_first_not_of("0123456789.-") != std::string::npos) { std::cout << "Greška: unesite broj, npr. 49,50.\n";
       continue;
     }
     std::size_t procitano = 0;
