@@ -1,11 +1,13 @@
 #include "Konfiguracija.h"
 #include "Dogadjaji.h"
-
+#include "Unos.h"
 #include <iostream>
-#include <string>
+#include <stdexcept>
 
 int main()
 {
+    unos::podesiKonzolu();
+
     Konfiguracija konfiguracija;
     if (!konfiguracija.ucitaj())
     {
@@ -18,15 +20,26 @@ int main()
               << konfiguracija.getRokPotvrdeMinuti()
               << " min.\n";
 
-    dogadjaji::obradiVremenskeDogadjaje();
-
-    std::string izbor;
-    while(true){
-        std::cout << "\n0 - Izlaz: ";
-        if(!std::getline(std::cin, izbor) || izbor == "0") {
-            break;
-        }
+    try
+    {
         dogadjaji::obradiVremenskeDogadjaje();
+
+        while (true)
+        {
+            int izbor = unos::prikaziMeni("Kontrola ulaza", {"Unos broja kartice"}, "Izlaz");
+            if (izbor == 0)
+            {
+                break;
+            }
+
+            dogadjaji::obradiVremenskeDogadjaje();
+            std::cout << "Ova opcija još nije dostupna.\n";
+        }
+    }
+    catch (const std::exception &greska)
+    {
+        std::cout << "\nGreška: " << greska.what() << "\n";
+        return 1;
     }
     return 0;
 }

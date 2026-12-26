@@ -27,6 +27,9 @@ add_library(common STATIC
     src/common/RezervnaKopija.cpp
     src/common/Vrijeme.cpp
     src/common/Dogadjaji.cpp
+    src/common/Unos.cpp
+    src/common/Lozinka.cpp
+    src/common/Sha256.cpp
 )
 target_include_directories(common PUBLIC src/common)
 target_link_libraries(common PUBLIC Threads::Threads)
