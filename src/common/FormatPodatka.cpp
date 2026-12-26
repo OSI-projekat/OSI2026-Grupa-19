@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-std::string kodirajPolje(const std::string& ulaz)
+std::string FormatPodatka::kodirajPolje(const std::string& ulaz)
 {
     std::string izlaz;
     izlaz.reserve(ulaz.size());
@@ -34,7 +34,7 @@ std::string kodirajPolje(const std::string& ulaz)
     return izlaz;
 }
 
-std::string dekodirajPolje(const std::string& ulaz)
+std::string FormatPodatka::dekodirajPolje(const std::string& ulaz)
 {
     std::string izlaz;
     izlaz.reserve(ulaz.size());
@@ -75,7 +75,7 @@ std::string dekodirajPolje(const std::string& ulaz)
     return izlaz;
 }
 
-std::string spojiRed(const std::vector<std::string>& polja)
+std::string FormatPodatka::spojiRed(const std::vector<std::string>& polja)
 {
     std::string linija;
 
@@ -91,7 +91,7 @@ std::string spojiRed(const std::vector<std::string>& polja)
     return linija;
 }
 
-std::vector<std::string> razdvojiRed(const std::string& linija)
+std::vector<std::string> FormatPodatka::razdvojiRed(const std::string& linija)
 {
     std::vector<std::string> polja;
     if (linija.empty())
