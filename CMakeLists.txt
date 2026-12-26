@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Potrebno zbog <thread> u ZakljucavanjeFajla.cpp
+find_package(Threads REQUIRED)
+
 # Warning flagovi prilagođeni kompajleru
 function(enable_project_warnings target)
     if(MSVC)
@@ -18,10 +21,15 @@ endfunction()
 
 add_library(common STATIC
     src/common/Konfiguracija.cpp
+    src/common/FormatPodatka.cpp
+    src/common/ZakljucavanjeFajla.cpp
+    src/common/SkladisteFajlova.cpp
+    src/common/RezervnaKopija.cpp
     src/common/Vrijeme.cpp
     src/common/Dogadjaji.cpp
 )
 target_include_directories(common PUBLIC src/common)
+target_link_libraries(common PUBLIC Threads::Threads)
 enable_project_warnings(common)
 
 foreach(mod ulaz clanovi zaposleni)
