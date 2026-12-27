@@ -2,7 +2,7 @@
 #include "Dogadjaji.h"
 #include "Unos.h"
 #include "UpravljanjeNalozima.h"
-
+#include "UpravljanjePaketima.h"
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -21,7 +21,7 @@ namespace
         {
             int izbor = unos::prikaziMeni(
                 "Glavni meni - Recepcioner (" + nalog.getKorisnickoIme() + ")",
-                {
+            {
                     "Registracija novog člana",
                     "Izmjena podataka i lozinke člana",
                     "Evidentiranje uplate članarine",
@@ -104,8 +104,11 @@ namespace
             }
 
             dogadjaji::obradiVremenskeDogadjaje();
-            if (izbor == 4)
+            if (izbor == 1)
             {
+                UpravljanjePaketima::prikaziMeni();
+            }
+            else if (izbor == 4) {
                 UpravljanjeNalozima::upravljajNalozimaZaposlenih(nalog);
             }
             else
