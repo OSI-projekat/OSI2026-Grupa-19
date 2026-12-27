@@ -35,6 +35,8 @@ add_library(common STATIC
     src/common/UpravljanjePaketima.cpp
     src/common/Zaposleni.cpp
     src/common/UpravljanjeZaposlenima.cpp
+    src/common/Clan.cpp
+    src/common/UpravljanjeClanovima.cpp
     src/common/UpravljanjeNalozima.cpp
 )
 target_include_directories(common PUBLIC src/common)

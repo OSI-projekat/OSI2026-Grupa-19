@@ -14,6 +14,8 @@ namespace
         if (nalog.getUloga() != "clan")
         {
             std::cout << "Greška: nemate pristup meniju za članove.\n";
+            unos::pauziraj();
+            unos::ocistiEkran();
             return;
         }
 
@@ -36,6 +38,8 @@ namespace
 
             dogadjaji::obradiVremenskeDogadjaje();
             std::cout << "Ova opcija još nije dostupna.\n";
+            unos::pauziraj();
+            unos::ocistiEkran();
         }
     }
 }
@@ -50,6 +54,7 @@ int main()
         return 1;
     }
 
+    unos::ocistiEkran();
     std::cout << "Aplikacija 'clanovi' pokrenuta. Kapacitet: "
               << konfiguracija.getMaxKapacitet()
               << ", rok potvrde: "
