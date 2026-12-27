@@ -73,7 +73,7 @@ namespace
         }
     }
 
-    void prikaziMeniUprave(const KorisnickiNalog& nalog)
+    void prikaziMeniUprave(KorisnickiNalog& nalog)
     {
         if (nalog.getUloga() != "uprava")
         {
@@ -83,6 +83,11 @@ namespace
 
         while (true)
         {
+            if (nalog.getUloga() != "uprava")
+            {
+                break;
+            }
+
             int izbor = unos::prikaziMeni(
                 "Glavni meni - Uprava (" + nalog.getKorisnickoIme() + ")",
                 {
@@ -99,11 +104,18 @@ namespace
             }
 
             dogadjaji::obradiVremenskeDogadjaje();
-            std::cout << "Ova opcija još nije dostupna.\n";
+            if (izbor == 4)
+            {
+                UpravljanjeNalozima::upravljajNalozimaZaposlenih(nalog);
+            }
+            else
+            {
+                std::cout << "Ova opcija još nije dostupna.\n";
+            }
         }
     }
 
-    void prikaziMeniZaposlenog(const KorisnickiNalog& nalog)
+    void prikaziMeniZaposlenog(KorisnickiNalog& nalog)
     {
         if (nalog.getUloga() == "recepcija")
         {

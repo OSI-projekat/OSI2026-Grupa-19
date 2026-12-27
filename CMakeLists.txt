@@ -32,6 +32,8 @@ add_library(common STATIC
     src/common/Sha256.cpp
     src/common/KorisnickiNalog.cpp
     src/common/Paket.cpp
+    src/common/Zaposleni.cpp
+    src/common/UpravljanjeZaposlenima.cpp
     src/common/UpravljanjeNalozima.cpp
 )
 target_include_directories(common PUBLIC src/common)
