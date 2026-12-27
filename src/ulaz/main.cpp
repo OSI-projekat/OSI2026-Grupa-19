@@ -14,6 +14,7 @@ int main()
         return 1;
     }
 
+    unos::ocistiEkran();
     std::cout << "Aplikacija 'ulaz' pokrenuta. Kapacitet: "
               << konfiguracija.getMaxKapacitet()
               << ", rok potvrde: "
@@ -34,6 +35,8 @@ int main()
 
             dogadjaji::obradiVremenskeDogadjaje();
             std::cout << "Ova opcija još nije dostupna.\n";
+            unos::pauziraj();
+            unos::ocistiEkran();
         }
     }
     catch (const std::exception &greska)
