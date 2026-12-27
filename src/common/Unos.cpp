@@ -6,7 +6,12 @@
 
 #ifdef _WIN32
 #define NOMINMAX
+#include <conio.h>
+#include <cwchar>
 #include <windows.h>
+#else
+#include <termios.h>
+#include <unistd.h>
 #endif
 
 namespace unos {
@@ -14,7 +19,34 @@ namespace unos {
     #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+
+    #ifdef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    HANDLE izlaz = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (izlaz != INVALID_HANDLE_VALUE)
+    {
+        DWORD mod = 0;
+        if (GetConsoleMode(izlaz, &mod))
+        {
+            SetConsoleMode(izlaz, mod | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+        }
+    }
     #endif
+    #endif
+  }
+
+  void ocistiEkran()
+  {
+      std::cout << "\033[2J\033[3J\033[H" << std::flush;
+  }
+
+  void pauziraj()
+  {
+      std::cout << "\nPritisnite Enter za nastavak..." << std::flush;
+      std::string linija;
+      if (!std::getline(std::cin, linija))
+      {
+          throw std::runtime_error("Unos je prekinut.");
+      }
   }
 
   static std::string ukloniRazmake(const std::string &tekst) {
@@ -63,6 +95,162 @@ namespace unos {
       if(linija.empty()) std::cout <<"Greška: polje ne smije biti prazno.\n";
       else return linija;
     }
+  }
+
+  static void obrisiPosljednjiUtf8Znak(std::string &tekst)
+  {
+      while (!tekst.empty())
+      {
+          unsigned char bajt = static_cast<unsigned char>(tekst.back());
+          tekst.pop_back();
+          if ((bajt & 0xC0) != 0x80)
+          {
+              break;
+          }
+      }
+  }
+
+  static std::string procitajSkrivenuLiniju(const std::string &poruka)
+  {
+      std::cout << poruka << std::flush;
+      std::string lozinka;
+
+      #ifdef _WIN32
+      while (true)
+      {
+          wint_t znak = _getwch();
+          if (znak == 3)
+          {
+              std::cout << '\n';
+              throw std::runtime_error("Unos je prekinut.");
+          }
+          if (znak == L'\r' || znak == L'\n')
+          {
+              std::cout << '\n';
+              break;
+          }
+          if (znak == 0 || znak == 224)
+          {
+              // Specijalni tasteri (npr. strelice) šalju dva koda
+              _getwch();
+              continue;
+          }
+          if (znak == L'\b' || znak == 127)
+          {
+              if (!lozinka.empty())
+              {
+                  obrisiPosljednjiUtf8Znak(lozinka);
+                  std::cout << "\b \b" << std::flush;
+              }
+              continue;
+          }
+          if (znak >= 32)
+          {
+              wchar_t sirokiZnak = static_cast<wchar_t>(znak);
+              char utf8Bafer[8] = {};
+              int duzina = WideCharToMultiByte(
+                  CP_UTF8, 0, &sirokiZnak, 1, utf8Bafer, static_cast<int>(sizeof(utf8Bafer)), nullptr, nullptr);
+              if (duzina > 0)
+              {
+                  lozinka.append(utf8Bafer, static_cast<std::size_t>(duzina));
+                  std::cout << '*' << std::flush;
+              }
+          }
+      }
+      #else
+      if (!isatty(STDIN_FILENO))
+      {
+          if (!std::getline(std::cin, lozinka))
+          {
+              throw std::runtime_error("Unos je prekinut.");
+          }
+          return ukloniRazmake(lozinka);
+      }
+
+      struct TerminalCuvar
+      {
+          termios stariMod;
+          bool aktivan;
+
+          TerminalCuvar() : stariMod{}, aktivan(false)
+          {
+              if (tcgetattr(STDIN_FILENO, &this->stariMod) == 0)
+              {
+                  termios noviMod = this->stariMod;
+                  noviMod.c_lflag &= static_cast<tcflag_t>(~(ICANON | ECHO));
+                  if (tcsetattr(STDIN_FILENO, TCSANOW, &noviMod) == 0)
+                  {
+                      this->aktivan = true;
+                  }
+              }
+          }
+
+          ~TerminalCuvar()
+          {
+              if (this->aktivan)
+              {
+                  tcsetattr(STDIN_FILENO, TCSANOW, &this->stariMod);
+              }
+          }
+      };
+
+      TerminalCuvar cuvar;
+      while (true)
+      {
+          char znak = 0;
+          ssize_t procitano = read(STDIN_FILENO, &znak, 1);
+          if (procitano <= 0 || znak == 4)
+          {
+              std::cout << '\n';
+              throw std::runtime_error("Unos je prekinut.");
+          }
+          if (znak == '\n' || znak == '\r')
+          {
+              std::cout << '\n';
+              break;
+          }
+          if (znak == 127 || znak == '\b')
+          {
+              if (!lozinka.empty())
+              {
+                  obrisiPosljednjiUtf8Znak(lozinka);
+                  std::cout << "\b \b" << std::flush;
+              }
+              continue;
+          }
+          if (znak == 27)
+          {
+              continue;
+          }
+          unsigned char bajt = static_cast<unsigned char>(znak);
+          if (bajt >= 32)
+          {
+              lozinka.push_back(znak);
+              if ((bajt & 0xC0) != 0x80)
+              {
+                  std::cout << '*' << std::flush;
+              }
+          }
+      }
+      #endif
+
+      return lozinka;
+  }
+
+  std::string unesiLozinku(const std::string &poruka)
+  {
+      while (true)
+      {
+          std::string linija = procitajSkrivenuLiniju(poruka);
+          if (linija.empty())
+          {
+              std::cout << "Greška: polje ne smije biti prazno.\n";
+          }
+          else
+          {
+              return linija;
+          }
+      }
   }
 
   double unesiDecimalniBroj(const std::string &poruka, double najmanji, double najveci) {
@@ -116,7 +304,9 @@ namespace unos {
       std::cout << i + 1 << " - " << opcije[i] << std::endl;
     }
     std::cout << "0 - " << nultaOpcija << std::endl;
-    return unesiCijeliBroj("Izbor: ", 0, static_cast<int>(opcije.size()));
+    int izbor = unesiCijeliBroj("Izbor: ", 0, static_cast<int>(opcije.size()));
+    ocistiEkran();
+    return izbor;
   }
 }
 

@@ -81,14 +81,14 @@ void UpravljanjeNalozima::provjeriInicijalnogAdmina(
     std::string hes;
     while (true)
     {
-        std::string novaLozinka = unos::unesiTekst("Unesite lozinku za nalog 'admin': ");
+        std::string novaLozinka = unos::unesiLozinku("Unesite lozinku za nalog 'admin': ");
         if (!lozinka::jeIspravna(novaLozinka))
         {
             std::cout << "Greška: lozinka mora imati najmanje 8 znakova, bar jedno slovo i bar jedan broj.\n";
             continue;
         }
 
-        std::string potvrda = unos::unesiTekst("Potvrdite lozinku: ");
+        std::string potvrda = unos::unesiLozinku("Potvrdite lozinku: ");
         if (novaLozinka != potvrda)
         {
             std::cout << "Greška: lozinke se ne podudaraju. Pokušajte ponovo.\n";
@@ -122,6 +122,8 @@ void UpravljanjeNalozima::provjeriInicijalnogAdmina(
     });
 
     std::cout << "Lozinka za nalog 'admin' je uspješno postavljena.\n";
+    unos::pauziraj();
+    unos::ocistiEkran();
 }
 
 std::optional<KorisnickiNalog> UpravljanjeNalozima::prijaviSe(
@@ -140,6 +142,7 @@ std::optional<KorisnickiNalog> UpravljanjeNalozima::prijaviSe(
         std::string korisnickoIme = unos::unesiTekst("Korisničko ime (0 za povratak): ");
         if (korisnickoIme == "0")
         {
+            unos::ocistiEkran();
             return std::nullopt;
         }
 
@@ -201,7 +204,7 @@ std::optional<KorisnickiNalog> UpravljanjeNalozima::prijaviSe(
             azurirajStanjePrijave(putanja, nalog.getKorisnickoIme(), 0, 0);
         }
 
-        std::string unijetaLozinka = unos::unesiTekst("Lozinka: ");
+        std::string unijetaLozinka = unos::unesiLozinku("Lozinka: ");
         if (lozinka::provjeri(unijetaLozinka, nalog.getHesLozinke()))
         {
             if (nalog.getBrNeuspjesnihPokusaja() != 0 || nalog.getVrijemeZakljucavanja() != 0)
@@ -212,6 +215,8 @@ std::optional<KorisnickiNalog> UpravljanjeNalozima::prijaviSe(
             }
 
             std::cout << "Uspješna prijava.\n";
+            unos::pauziraj();
+            unos::ocistiEkran();
             return nalog;
         }
 
