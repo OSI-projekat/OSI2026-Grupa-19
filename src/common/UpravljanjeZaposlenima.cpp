@@ -4,6 +4,7 @@
 #include "SkladisteFajlova.h"
 #include "Unos.h"
 #include "UpravljanjeNalozima.h"
+#include "UpravljanjeUplatama.h"
 
 #include <iostream>
 #include <optional>
@@ -876,10 +877,7 @@ void UpravljanjeZaposlenima::prikaziListuZaposlenih(
 
 void UpravljanjeZaposlenima::obradiDeaktivacijuTrenera(const std::string& korisnickoImeTrenera)
 {
-    // TODO (M3/M4): Prilikom deaktivacije trenera obraditi buduće treninge:
-    // 1. Otvoriti zahtjeve za zamjenu za buduće grupne treninge ovog trenera (SU-12).
-    // 2. Otkazati buduće personalne treninge, vratiti termine u pakete i obavijestiti članove (SU-17, A2).
-    (void)korisnickoImeTrenera;
+    UpravljanjeUplatama::prebaciPreostaleTermine(korisnickoImeTrenera);
 }
 
 void UpravljanjeZaposlenima::prikaziMeniUpravljanjaNalozima(

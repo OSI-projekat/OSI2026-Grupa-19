@@ -4,6 +4,7 @@
 #include "UpravljanjeClanovima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjePaketima.h"
+#include "UpravljanjeUplatama.h"
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -44,6 +45,14 @@ void prikaziMeniRecepcionera(const KorisnickiNalog &nalog)
         else if (izbor == 2)
         {
             UpravljanjeClanovima::izmijeniPodatkeClana();
+        }
+        else if (izbor == 3)
+        {
+            UpravljanjeUplatama::evidentirajUplatu();
+        }
+        else if (izbor == 5)
+        {
+            UpravljanjeUplatama::prikaziPrebacivanjePreostalihTermina();
         }
         else
         {

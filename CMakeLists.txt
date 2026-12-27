@@ -33,6 +33,10 @@ add_library(common STATIC
     src/common/KorisnickiNalog.cpp
     src/common/Paket.cpp
     src/common/UpravljanjePaketima.cpp
+    src/common/Clanarina.cpp
+    src/common/Uplata.cpp
+    src/common/Racun.cpp
+    src/common/UpravljanjeUplatama.cpp
     src/common/Zaposleni.cpp
     src/common/UpravljanjeZaposlenima.cpp
     src/common/Clan.cpp
