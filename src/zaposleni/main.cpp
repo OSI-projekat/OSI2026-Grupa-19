@@ -3,7 +3,7 @@
 #include "Unos.h"
 #include "UpravljanjeClanovima.h"
 #include "UpravljanjeNalozima.h"
-
+#include "UpravljanjePaketima.h"
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -120,7 +120,11 @@ void prikaziMeniUprave(KorisnickiNalog &nalog)
         }
 
         dogadjaji::obradiVremenskeDogadjaje();
-        if (izbor == 4)
+        if (izbor == 1)
+        {
+            UpravljanjePaketima::prikaziMeni();
+        }
+        else if (izbor == 4)
         {
             UpravljanjeNalozima::upravljajNalozimaZaposlenih(nalog);
         }
