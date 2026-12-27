@@ -1,6 +1,7 @@
 #include "Konfiguracija.h"
 #include "Dogadjaji.h"
 #include "Unos.h"
+#include "UpravljanjeClanovima.h"
 #include "UpravljanjeNalozima.h"
 
 #include <iostream>
@@ -36,7 +37,18 @@ namespace
             }
 
             dogadjaji::obradiVremenskeDogadjaje();
-            std::cout << "Ova opcija još nije dostupna.\n";
+            if (izbor == 1)
+            {
+                UpravljanjeClanovima::registrujNovogClana();
+            }
+            else if (izbor == 2)
+            {
+                UpravljanjeClanovima::izmijeniPodatkeClana();
+            }
+            else
+            {
+                std::cout << "Ova opcija još nije dostupna.\n";
+            }
         }
     }
 
