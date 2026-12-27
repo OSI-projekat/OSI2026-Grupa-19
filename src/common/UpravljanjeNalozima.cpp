@@ -1,4 +1,5 @@
 #include "UpravljanjeNalozima.h"
+#include "UpravljanjeZaposlenima.h"
 #include "Lozinka.h"
 #include "SkladisteFajlova.h"
 #include "Unos.h"
@@ -229,4 +230,15 @@ std::optional<KorisnickiNalog> UpravljanjeNalozima::prijaviSe(
                       << (MAX_NEUSPJESNIH_POKUSAJA - noviBrojPokusaja) << ".\n";
         }
     }
+}
+
+void UpravljanjeNalozima::upravljajNalozimaZaposlenih(
+    KorisnickiNalog& prijavljeniNalog,
+    const std::filesystem::path& putanjaNalozi,
+    const std::filesystem::path& putanjaZaposleni)
+{
+    UpravljanjeZaposlenima::prikaziMeniUpravljanjaNalozima(
+        prijavljeniNalog,
+        putanjaNalozi,
+        putanjaZaposleni);
 }
