@@ -393,6 +393,12 @@ namespace
 
             if (izabranoKorisnickoIme == "admin")
             {
+                if (prijavljeniNalog.getKorisnickoIme() != "admin")
+                {
+                    std::cout << "Greška: samo nalog 'admin' može mijenjati sopstvenu lozinku.\n";
+                    return;
+                }
+
                 std::cout << "\nNapomena: za nalog 'admin' nije dozvoljena promjena korisničkog imena ni uloge.\n";
                 int izbor = unos::prikaziMeni(
                     "Izmjena naloga (admin)",
@@ -426,6 +432,14 @@ namespace
 
                 std::cout << "Lozinka za nalog 'admin' je uspješno izmijenjena.\n";
                 continue;
+            }
+
+            if (prijavljeniNalog.getKorisnickoIme() != "admin" &&
+                trenutniNalog->getUloga() == "uprava" &&
+                izabranoKorisnickoIme != prijavljeniNalog.getKorisnickoIme())
+            {
+                std::cout << "Greška: samo nalog 'admin' može mijenjati druge naloge Uprave.\n";
+                return;
             }
 
             std::vector<std::string> opcijeIzmjene = {
@@ -712,11 +726,17 @@ namespace
             if (izabrani.getKorisnickoIme() == prijavljeniNalog.getKorisnickoIme())
             {
                 std::cout << "Greška: ne možete deaktivirati sopstveni nalog. "
-                          << "Za deaktivaciju naloga Uprave koristite drugi nalog Uprave ili nalog 'admin'.\n";
+                          << "Za deaktivaciju naloga Uprave koristite nalog 'admin'.\n";
                 return;
             }
 
             bool prijavljenAdmin = (prijavljeniNalog.getKorisnickoIme() == "admin");
+            if (!prijavljenAdmin && izabrani.getUloga() == "uprava")
+            {
+                std::cout << "Greška: samo nalog 'admin' može deaktivirati druge naloge Uprave.\n";
+                return;
+            }
+
             std::vector<KorisnickiNalog> sviNalozi =
                 UpravljanjeNalozima::ucitajNaloge(putanjaNalozi);
             if (!prijavljenAdmin &&
@@ -789,6 +809,13 @@ namespace
         }
         else
         {
+            if (prijavljeniNalog.getKorisnickoIme() != "admin" &&
+                izabrani.getUloga() == "uprava")
+            {
+                std::cout << "Greška: samo nalog 'admin' može aktivirati druge naloge Uprave.\n";
+                return;
+            }
+
             int potvrda = unos::prikaziMeni(
                 "Potvrda aktivacije naloga '" + izabrani.getKorisnickoIme() + "'",
                 {"Da, aktiviraj nalog"},
