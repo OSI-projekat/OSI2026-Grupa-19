@@ -45,7 +45,7 @@ namespace
     {
         while (true)
         {
-            std::string novaLozinka = unos::unesiTekst("Unesite lozinku: ");
+            std::string novaLozinka = unos::unesiLozinku("Unesite lozinku: ");
             if (!lozinka::jeIspravna(novaLozinka))
             {
                 std::cout << "Greška: lozinka mora imati najmanje 8 karaktera, "
@@ -53,7 +53,7 @@ namespace
                 continue;
             }
 
-            std::string potvrda = unos::unesiTekst("Potvrdite lozinku: ");
+            std::string potvrda = unos::unesiLozinku("Potvrdite lozinku: ");
             if (novaLozinka != potvrda)
             {
                 std::cout << "Greška: lozinke se ne podudaraju. Pokušajte ponovo.\n";

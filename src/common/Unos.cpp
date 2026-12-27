@@ -7,6 +7,7 @@
 #ifdef _WIN32
 #define NOMINMAX
 #include <conio.h>
+#include <cwchar>
 #include <windows.h>
 #else
 #include <termios.h>
@@ -96,6 +97,19 @@ namespace unos {
     }
   }
 
+  static void obrisiPosljednjiUtf8Znak(std::string &tekst)
+  {
+      while (!tekst.empty())
+      {
+          unsigned char bajt = static_cast<unsigned char>(tekst.back());
+          tekst.pop_back();
+          if ((bajt & 0xC0) != 0x80)
+          {
+              break;
+          }
+      }
+  }
+
   static std::string procitajSkrivenuLiniju(const std::string &poruka)
   {
       std::cout << poruka << std::flush;
@@ -104,36 +118,43 @@ namespace unos {
       #ifdef _WIN32
       while (true)
       {
-          int znak = _getch();
+          wint_t znak = _getwch();
           if (znak == 3)
           {
               std::cout << '\n';
               throw std::runtime_error("Unos je prekinut.");
           }
-          if (znak == '\r' || znak == '\n')
+          if (znak == L'\r' || znak == L'\n')
           {
               std::cout << '\n';
               break;
           }
           if (znak == 0 || znak == 224)
           {
-              // Specijalni tasteri (npr. strelice) šalju dva bajta
-              _getch();
+              // Specijalni tasteri (npr. strelice) šalju dva koda
+              _getwch();
               continue;
           }
-          if (znak == '\b' || znak == 127)
+          if (znak == L'\b' || znak == 127)
           {
               if (!lozinka.empty())
               {
-                  lozinka.pop_back();
+                  obrisiPosljednjiUtf8Znak(lozinka);
                   std::cout << "\b \b" << std::flush;
               }
               continue;
           }
           if (znak >= 32)
           {
-              lozinka.push_back(static_cast<char>(znak));
-              std::cout << '*' << std::flush;
+              wchar_t sirokiZnak = static_cast<wchar_t>(znak);
+              char utf8Bafer[8] = {};
+              int duzina = WideCharToMultiByte(
+                  CP_UTF8, 0, &sirokiZnak, 1, utf8Bafer, static_cast<int>(sizeof(utf8Bafer)), nullptr, nullptr);
+              if (duzina > 0)
+              {
+                  lozinka.append(utf8Bafer, static_cast<std::size_t>(duzina));
+                  std::cout << '*' << std::flush;
+              }
           }
       }
       #else
@@ -192,7 +213,7 @@ namespace unos {
           {
               if (!lozinka.empty())
               {
-                  lozinka.pop_back();
+                  obrisiPosljednjiUtf8Znak(lozinka);
                   std::cout << "\b \b" << std::flush;
               }
               continue;
@@ -201,10 +222,14 @@ namespace unos {
           {
               continue;
           }
-          if (static_cast<unsigned char>(znak) >= 32)
+          unsigned char bajt = static_cast<unsigned char>(znak);
+          if (bajt >= 32)
           {
               lozinka.push_back(znak);
-              std::cout << '*' << std::flush;
+              if ((bajt & 0xC0) != 0x80)
+              {
+                  std::cout << '*' << std::flush;
+              }
           }
       }
       #endif
