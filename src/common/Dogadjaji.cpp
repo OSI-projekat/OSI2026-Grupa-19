@@ -1,4 +1,5 @@
 #include "Dogadjaji.h"
+#include "UpravljanjePrijavamaGrupnih.h"
 #include "Vrijeme.h"
 #include "ZamrzavanjeClanarine.h"
 
@@ -14,8 +15,8 @@ namespace dogadjaji {
   void otkaziTreninge(std::time_t /*t*/) {
     // Issue #18
   }
-  void obradiIstekPonuda(std::time_t /*t*/) {
-    // Issue #16
+  void obradiIstekPonuda(std::time_t t) {
+    UpravljanjePrijavamaGrupnih::obradiIstekPonuda(t);
   }
   void zatvoriStarePosjete(std::time_t /*t*/) {
     // Issue #13
