@@ -33,13 +33,22 @@ add_library(common STATIC
     src/common/KorisnickiNalog.cpp
     src/common/Paket.cpp
     src/common/UpravljanjePaketima.cpp
+    src/common/Clanarina.cpp
+    src/common/ZamrzavanjeClanarine.cpp
+    src/common/Uplata.cpp
+    src/common/Racun.cpp
+    src/common/UpravljanjeUplatama.cpp
     src/common/Zaposleni.cpp
     src/common/UpravljanjeZaposlenima.cpp
     src/common/Clan.cpp
     src/common/UpravljanjeClanovima.cpp
     src/common/Posjeta.cpp
     src/common/UpravljanjePosjetama.cpp
+    src/common/UpravljanjeClanarinama.cpp
     src/common/UpravljanjeNalozima.cpp
+    src/common/GrupniTrening.cpp
+    src/common/Obavjestenje.cpp
+    src/common/UpravljanjeGrupnimTreninzima.cpp
 )
 target_include_directories(common PUBLIC src/common)
 target_link_libraries(common PUBLIC Threads::Threads)
