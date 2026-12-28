@@ -21,7 +21,7 @@ private:
     int preostaloDolasaka;
     int preostaloTermina;
     std::string korisnickoImeTrenera;
-    bool aktivna;
+    std::string status;
 
 public:
     Clanarina();
@@ -40,7 +40,7 @@ public:
               int preostaloDolasaka,
               int preostaloTermina,
               const std::string& korisnickoImeTrenera,
-              bool aktivna);
+              const std::string& status);
 
     int getId() const;
     int getClanId() const;
@@ -57,6 +57,7 @@ public:
     int getPreostaloDolasaka() const;
     int getPreostaloTermina() const;
     const std::string& getKorisnickoImeTrenera() const;
+    const std::string& getStatus() const;
     bool jeAktivna() const;
 
     void setDatumPocetka(std::time_t datumPocetka);
@@ -64,7 +65,7 @@ public:
     void setPreostaloDolasaka(int preostaloDolasaka);
     void setPreostaloTermina(int preostaloTermina);
     void setKorisnickoImeTrenera(const std::string& korisnickoImeTrenera);
-    void setAktivna(bool aktivna);
+    void setStatus(const std::string& status);
 
     std::string uRed() const;
     static Clanarina izReda(const std::string& linija);

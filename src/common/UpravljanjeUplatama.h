@@ -15,6 +15,7 @@ public:
 
     static void prebaciPreostaleTermine(
         const std::string& stariTrener,
+        int clanId,
         const std::filesystem::path& putanjaClanarine = "data/clanarine.txt",
         const std::filesystem::path& putanjaNalozi = "data/nalozi.txt",
         const std::filesystem::path& putanjaZaposleni = "data/zaposleni.txt");

@@ -14,8 +14,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <iomanip>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <vector>
 
 namespace
@@ -28,16 +30,6 @@ namespace
             clanarine.push_back(Clanarina::izReda(red));
         }
         return clanarine;
-    }
-
-    std::vector<Uplata> ucitajUplate(const std::filesystem::path& putanja)
-    {
-        std::vector<Uplata> uplate;
-        for (const std::string& red : SkladisteFajlova::procitajRedove(putanja))
-        {
-            uplate.push_back(Uplata::izReda(red));
-        }
-        return uplate;
     }
 
     std::string uMalaSlova(const std::string& tekst)
@@ -53,6 +45,13 @@ namespace
     bool sadrzi(const std::string& tekst, const std::string& pojam)
     {
         return uMalaSlova(tekst).find(uMalaSlova(pojam)) != std::string::npos;
+    }
+
+    std::string formatirajCijenu(double cijena)
+    {
+        std::ostringstream tok;
+        tok << std::fixed << std::setprecision(2) << cijena;
+        return tok.str();
     }
 
     std::vector<Clan> pretraziClanove(const std::vector<Clan>& clanovi,
@@ -169,54 +168,6 @@ namespace
         return clanarina.getPreostaloTermina() > 0;
     }
 
-    std::optional<Clanarina> najnovijaAktivnaClanarina(
-        const std::vector<Clanarina>& clanarine,
-        int clanId,
-        int paketId)
-    {
-        std::optional<Clanarina> rezultat;
-        for (const Clanarina& clanarina : clanarine)
-        {
-            if (clanarina.getClanId() == clanId &&
-                (paketId == 0 || clanarina.getPaketId() == paketId) &&
-                clanarinaJeAktivna(clanarina))
-            {
-                if (!rezultat.has_value() ||
-                    clanarina.getId() > rezultat->getId())
-                {
-                    rezultat = clanarina;
-                }
-            }
-        }
-        return rezultat;
-    }
-
-    int generisiNoviId(const std::vector<Clanarina>& clanarine)
-    {
-        int najveci = 0;
-        for (const Clanarina& clanarina : clanarine)
-        {
-            if (clanarina.getId() > najveci)
-            {
-                najveci = clanarina.getId();
-            }
-        }
-        return najveci + 1;
-    }
-
-    int generisiNoviId(const std::vector<Uplata>& uplate)
-    {
-        int najveci = 0;
-        for (const Uplata& uplata : uplate)
-        {
-            if (uplata.getId() > najveci)
-            {
-                najveci = uplata.getId();
-            }
-        }
-        return najveci + 1;
-    }
-
     std::vector<KorisnickiNalog> ucitajAktivneTrenere(const std::filesystem::path& putanjaNalozi)
     {
         std::vector<KorisnickiNalog> treneri;
@@ -298,7 +249,33 @@ namespace
         bool imaAktivnu = false;
         for (const Clanarina& clanarina : ucitajClanarine(putanjaClanarine))
         {
-            if (clanarina.getClanId() == clan.getId() && clanarinaJeAktivna(clanarina))
+            if (clanarina.getClanId() != clan.getId() ||
+                (clanarina.getStatus() != "ceka" && !clanarinaJeAktivna(clanarina)))
+            {
+                continue;
+            }
+
+            if (clanarina.getStatus() == "ceka")
+            {
+                std::cout << "Na čekanju: " << clanarina.getNazivPaketa();
+                if (clanarina.getTip() == "dolasci")
+                {
+                    std::cout << " | dolazaka: " << clanarina.getPreostaloDolasaka();
+                }
+                else if (clanarina.getTip() == "trajanje")
+                {
+                    std::cout << " | važi do " << vrijeme::formatirajDatum(clanarina.getDatumIsteka());
+                }
+                else
+                {
+                    std::cout << " | trener: " << clanarina.getKorisnickoImeTrenera()
+                              << " | termina: " << clanarina.getPreostaloTermina();
+                }
+                std::cout << "\n";
+                continue;
+            }
+
+            if (clanarinaJeAktivna(clanarina))
             {
                 imaAktivnu = true;
                 std::cout << "Aktivna: " << clanarina.getNazivPaketa();
@@ -334,14 +311,14 @@ namespace
             std::filesystem::path putanja;
             if (Racun::generisi(uplata, clan, clanarina, format, putanja))
             {
-                std::cout << "Racun je uspjesno sacuvan: " << putanja.string() << "\n";
+                std::cout << "Račun je uspješno sačuvan: " << putanja.string() << "\n";
                 return true;
             }
 
-            std::cout << "Greska pri upisu racuna. Uplata nije duplirana.\n";
+            std::cout << "Greška pri upisu računa. Uplata nije duplirana.\n";
             int izbor = unos::prikaziMeni(
-                "Sta zelite uraditi?",
-                {"Ponoviti generisanje racuna"},
+                "Šta želite uraditi?",
+                {"Ponoviti generisanje računa"},
                 "Odustati");
             if (izbor == 0)
             {
@@ -368,7 +345,7 @@ void UpravljanjeUplatama::evidentirajUplatu(
 
     if (clan->getStatusAktivnosti() != "aktivan")
     {
-        std::cout << "Greska: izabrani clan nije aktivan.\n";
+        std::cout << "Greška: izabrani član nije aktivan.\n";
         return;
     }
 
@@ -386,7 +363,7 @@ void UpravljanjeUplatama::evidentirajUplatu(
     for (const Paket& paket : paketi)
     {
         opcije.push_back(paket.getNaziv() + " - " +
-                         std::to_string(static_cast<int>(paket.getCijena())) + " KM");
+                         formatirajCijenu(paket.getCijena()) + " KM");
     }
     int izborPaketa = unos::prikaziMeni("Izaberite paket", opcije, "Povratak");
     if (izborPaketa == 0)
@@ -405,8 +382,9 @@ void UpravljanjeUplatama::evidentirajUplatu(
         }
     }
 
+    std::time_t trazeniPocetak = unos::unesiDatum("Datum početka članarine (DD.MM.GGGG.): ");
     int formatIzbor = unos::prikaziMeni(
-        "Format racuna",
+        "Format računa",
         {"TXT", "PDF"},
         "Povratak");
     if (formatIzbor == 0)
@@ -415,111 +393,66 @@ void UpravljanjeUplatama::evidentirajUplatu(
     }
     std::string format = formatIzbor == 1 ? "txt" : "pdf";
 
-    std::vector<Clanarina> clanarine = ucitajClanarine(putanjaClanarine);
-    std::vector<Uplata> uplate = ucitajUplate(putanjaUplate);
-    std::time_t danas = vrijeme::trenutnoVrijeme();
-    std::time_t pocetak = danas;
-    std::time_t kraj = 0;
-    int preostaloDolasaka = 0;
-    int preostaloTermina = 0;
-    bool aktivna = true;
-
-    std::optional<Clanarina> postojeca;
-    if (paket.getTip() == "trajanje")
+    std::cout << "\nPotvrda uplate\n"
+              << "Član: " << clan->getIme() << " " << clan->getPrezime() << "\n"
+              << "Paket: " << paket.getNaziv() << "\n"
+              << "Cijena: " << formatirajCijenu(paket.getCijena()) << " KM\n"
+              << "Željeni početak: " << vrijeme::formatirajDatum(trazeniPocetak) << "\n";
+    if (trener.has_value())
     {
-        postojeca = najnovijaAktivnaClanarina(clanarine, clan->getId(), paket.getId());
-        if (postojeca.has_value())
-        {
-            pocetak = postojeca->getDatumIsteka();
-            kraj = vrijeme::dodajDane(pocetak, paket.getKolicina());
-        }
-        else
-        {
-            kraj = vrijeme::dodajDane(pocetak, paket.getKolicina());
-        }
+        std::cout << "Trener: " << trener.value() << "\n";
     }
-    else if (paket.getTip() == "dolasci")
+    if (unos::prikaziMeni("Potvrda uplate", {"Potvrdi uplatu"}, "Odustani") == 0)
     {
-        postojeca = najnovijaAktivnaClanarina(clanarine, clan->getId(), paket.getId());
-        if (postojeca.has_value())
-        {
-            pocetak = danas;
-            preostaloDolasaka = paket.getKolicina();
-            aktivna = false;
-        }
-        else
-        {
-            preostaloDolasaka = paket.getKolicina();
-        }
-    }
-    else
-    {
-        postojeca = std::nullopt;
-        for (const Clanarina& clanarina : clanarine)
-        {
-            if (clanarina.getClanId() == clan->getId() &&
-                clanarina.getPaketId() == paket.getId() &&
-                clanarina.getKorisnickoImeTrenera() == trener.value() &&
-                clanarinaJeAktivna(clanarina))
-            {
-                postojeca = clanarina;
-                break;
-            }
-        }
-        if (postojeca.has_value())
-        {
-            preostaloTermina = postojeca->getPreostaloTermina() + paket.getKolicina();
-        }
-        else
-        {
-            preostaloTermina = paket.getKolicina();
-        }
+        std::cout << "Uplata je otkazana.\n";
+        return;
     }
 
     Clanarina nova;
-    if (paket.getTip() == "trajanje" && postojeca.has_value())
+    SkladisteFajlova::izmijeniRedove(putanjaClanarine, [&](std::vector<std::string>& redovi)
     {
-        nova = postojeca.value();
-        nova.setDatumIsteka(kraj);
-        nova.setAktivna(true);
-
-        SkladisteFajlova::izmijeniRedove(putanjaClanarine, [&](std::vector<std::string>& redovi)
+        int najveciId = 0;
+        std::optional<Clanarina> aktivnaClanarina;
+        for (const std::string& red : redovi)
         {
-            for (std::string& red : redovi)
+            Clanarina postojeca = Clanarina::izReda(red);
+            najveciId = std::max(najveciId, postojeca.getId());
+            if (paket.getTip() == "personalni" ||
+                postojeca.getClanId() != clan->getId() ||
+                !clanarinaJeAktivna(postojeca) ||
+                postojeca.getTip() == "personalni")
             {
-                Clanarina clanarina = Clanarina::izReda(red);
-                if (clanarina.getId() == nova.getId())
-                {
-                    red = nova.uRed();
-                    break;
-                }
+                continue;
             }
-        });
-    }
-    else if (paket.getTip() == "personalni" && postojeca.has_value())
-    {
-        nova = postojeca.value();
-        nova.setPreostaloTermina(preostaloTermina);
-        nova.setAktivna(true);
 
-        SkladisteFajlova::izmijeniRedove(putanjaClanarine, [&](std::vector<std::string>& redovi)
-        {
-            for (std::string& red : redovi)
+            if (!aktivnaClanarina.has_value() ||
+                (postojeca.getTip() == "dolasci" &&
+                 aktivnaClanarina->getTip() != "dolasci") ||
+                postojeca.getId() > aktivnaClanarina->getId())
             {
-                Clanarina clanarina = Clanarina::izReda(red);
-                if (clanarina.getId() == nova.getId())
-                {
-                    red = nova.uRed();
-                    break;
-                }
+                aktivnaClanarina = postojeca;
             }
-        });
-    }
-    else
-    {
-        int clanarinaId = generisiNoviId(clanarine);
+        }
+
+        std::time_t pocetak = trazeniPocetak;
+        std::time_t kraj = 0;
+        std::string status = "aktivan";
+        if (aktivnaClanarina.has_value())
+        {
+            status = "ceka";
+            if (aktivnaClanarina->getTip() == "trajanje")
+            {
+                pocetak = aktivnaClanarina->getDatumIsteka();
+            }
+        }
+
+        if (paket.getTip() == "trajanje")
+        {
+            kraj = vrijeme::dodajDane(pocetak, paket.getKolicina());
+        }
+
         nova = Clanarina(
-            clanarinaId,
+            najveciId + 1,
             clan->getId(),
             paket.getId(),
             paket.getNaziv(),
@@ -531,41 +464,65 @@ void UpravljanjeUplatama::evidentirajUplatu(
             paket.imaGrupneTreninge(),
             pocetak,
             kraj,
-            preostaloDolasaka,
-            preostaloTermina,
+            paket.getTip() == "dolasci" ? paket.getKolicina() : 0,
+            paket.getTip() == "personalni" ? paket.getKolicina() : 0,
             trener.value_or(""),
-            aktivna);
+            status);
+        redovi.push_back(nova.uRed());
+    });
 
-        SkladisteFajlova::izmijeniRedove(putanjaClanarine, [&](std::vector<std::string>& redovi)
-        {
-            redovi.push_back(nova.uRed());
-        });
-    }
-
-    int uplataId = generisiNoviId(uplate);
-    Uplata uplata(
-        uplataId,
-        nova.getId(),
-        clan->getId(),
-        paket.getCijena(),
-        std::time(nullptr),
-        "Kupovina paketa: " + paket.getNaziv());
-
+    Uplata uplata;
+    std::time_t vrijemeUplate = vrijeme::trenutnoVrijeme();
     SkladisteFajlova::izmijeniRedove(putanjaUplate, [&](std::vector<std::string>& redovi)
     {
+        int najveciId = 0;
+        for (const std::string& red : redovi)
+        {
+            najveciId = std::max(najveciId, Uplata::izReda(red).getId());
+        }
+        uplata = Uplata(
+            najveciId + 1,
+            nova.getId(),
+            clan->getId(),
+            paket.getCijena(),
+            vrijemeUplate,
+            "Kupovina paketa: " + paket.getNaziv());
         redovi.push_back(uplata.uRed());
     });
+
+    if (nova.getStatus() == "ceka")
+    {
+        std::cout << "Članarina je evidentirana sa statusom „čeka” do aktiviranja prethodne članarine.\n";
+    }
 
     generisiRacunSaPonovnimPokusajem(uplata, clan.value(), nova, format);
 }
 
 void UpravljanjeUplatama::prebaciPreostaleTermine(
     const std::string& stariTrener,
+    int clanId,
     const std::filesystem::path& putanjaClanarine,
     const std::filesystem::path& putanjaNalozi,
     const std::filesystem::path& putanjaZaposleni)
 {
     (void)putanjaZaposleni;
+    bool stariTrenerDeaktiviran = false;
+    for (const KorisnickiNalog& nalog : UpravljanjeNalozima::ucitajNaloge(putanjaNalozi))
+    {
+        if (nalog.getKorisnickoIme() == stariTrener &&
+            nalog.getUloga() == "trener" &&
+            nalog.getStatusAktivnosti() == "neaktivan")
+        {
+            stariTrenerDeaktiviran = true;
+            break;
+        }
+    }
+    if (!stariTrenerDeaktiviran)
+    {
+        std::cout << "Greška: termini se mogu prebaciti samo od deaktiviranog trenera.\n";
+        return;
+    }
+
     std::optional<std::string> noviTrener =
         izaberiAktivnogTrenera(putanjaNalozi);
     if (!noviTrener.has_value() || noviTrener.value() == stariTrener)
@@ -584,6 +541,7 @@ void UpravljanjeUplatama::prebaciPreostaleTermine(
         {
             Clanarina clanarina = Clanarina::izReda(red);
             if (clanarina.getTip() == "personalni" &&
+                clanarina.getClanId() == clanId &&
                 clanarina.getKorisnickoImeTrenera() == stariTrener &&
                 clanarina.getPreostaloTermina() > 0 &&
                 clanarinaJeAktivna(clanarina))
@@ -601,7 +559,7 @@ void UpravljanjeUplatama::prebaciPreostaleTermine(
     }
     else
     {
-        std::cout << "Preostali personalni termini su prebaceni kod trenera '"
+        std::cout << "Preostali personalni termini su prebačeni kod trenera '"
                   << noviTrener.value() << "' bez nove uplate.\n";
     }
 }
@@ -612,6 +570,7 @@ void UpravljanjeUplatama::prikaziPrebacivanjePreostalihTermina(
     const std::filesystem::path& putanjaZaposleni)
 {
     std::vector<std::string> treneri;
+    std::vector<KorisnickiNalog> nalozi = UpravljanjeNalozima::ucitajNaloge(putanjaNalozi);
     for (const Clanarina& clanarina : ucitajClanarine(putanjaClanarine))
     {
         if (clanarina.getTip() == "personalni" &&
@@ -619,7 +578,19 @@ void UpravljanjeUplatama::prikaziPrebacivanjePreostalihTermina(
             clanarinaJeAktivna(clanarina))
         {
             const std::string& stariTrener = clanarina.getKorisnickoImeTrenera();
-            if (std::find(treneri.begin(), treneri.end(), stariTrener) == treneri.end())
+            bool trenerDeaktiviran = false;
+            for (const KorisnickiNalog& nalog : nalozi)
+            {
+                if (nalog.getKorisnickoIme() == stariTrener &&
+                    nalog.getUloga() == "trener" &&
+                    nalog.getStatusAktivnosti() == "neaktivan")
+                {
+                    trenerDeaktiviran = true;
+                    break;
+                }
+            }
+            if (trenerDeaktiviran &&
+                std::find(treneri.begin(), treneri.end(), stariTrener) == treneri.end())
             {
                 treneri.push_back(stariTrener);
             }
@@ -641,8 +612,56 @@ void UpravljanjeUplatama::prikaziPrebacivanjePreostalihTermina(
         return;
     }
 
+    const std::string& stariTrener = treneri[static_cast<std::size_t>(izbor - 1)];
+    std::vector<Clan> clanovi = UpravljanjeClanovima::ucitajClanove();
+    std::vector<Clan> kandidati;
+    for (const Clanarina& clanarina : ucitajClanarine(putanjaClanarine))
+    {
+        if (clanarina.getTip() != "personalni" ||
+            clanarina.getKorisnickoImeTrenera() != stariTrener ||
+            clanarina.getPreostaloTermina() <= 0 ||
+            !clanarinaJeAktivna(clanarina))
+        {
+            continue;
+        }
+        for (const Clan& clan : clanovi)
+        {
+            if (clan.getId() == clanarina.getClanId() &&
+                std::find_if(kandidati.begin(), kandidati.end(), [&](const Clan& postojeci)
+                {
+                    return postojeci.getId() == clan.getId();
+                }) == kandidati.end())
+            {
+                kandidati.push_back(clan);
+                break;
+            }
+        }
+    }
+
+    if (kandidati.empty())
+    {
+        std::cout << "Nema članova sa preostalim terminima kod ovog trenera.\n";
+        return;
+    }
+
+    std::vector<std::string> opcijeClanova;
+    for (const Clan& clan : kandidati)
+    {
+        opcijeClanova.push_back(clan.getBrojKartice() + " | " +
+                                clan.getIme() + " " + clan.getPrezime());
+    }
+    int izborClana = unos::prikaziMeni(
+        "Izaberite člana čije termine prebacujete",
+        opcijeClanova,
+        "Povratak");
+    if (izborClana == 0)
+    {
+        return;
+    }
+
     prebaciPreostaleTermine(
-        treneri[static_cast<std::size_t>(izbor - 1)],
+        stariTrener,
+        kandidati[static_cast<std::size_t>(izborClana - 1)].getId(),
         putanjaClanarine,
         putanjaNalozi,
         putanjaZaposleni);

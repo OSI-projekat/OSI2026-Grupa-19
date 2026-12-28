@@ -77,7 +77,7 @@ Clanarina::Clanarina()
       datumIsteka(0),
       preostaloDolasaka(0),
       preostaloTermina(0),
-      aktivna(false)
+      status("neaktivan")
 {
 }
 
@@ -96,7 +96,7 @@ Clanarina::Clanarina(int id,
                      int preostaloDolasaka,
                      int preostaloTermina,
                      const std::string& korisnickoImeTrenera,
-                     bool aktivna)
+                     const std::string& status)
     : id(id),
       clanId(clanId),
       paketId(paketId),
@@ -112,7 +112,7 @@ Clanarina::Clanarina(int id,
       preostaloDolasaka(preostaloDolasaka),
       preostaloTermina(preostaloTermina),
       korisnickoImeTrenera(korisnickoImeTrenera),
-      aktivna(aktivna)
+      status(status)
 {
     if (this->id <= 0 || this->clanId <= 0 || this->paketId <= 0)
     {
@@ -126,6 +126,7 @@ Clanarina::Clanarina(int id,
     {
         throw std::invalid_argument("Neispravni podaci o paketu članarine.");
     }
+    this->setStatus(status);
 }
 
 int Clanarina::getId() const { return this->id; }
@@ -143,7 +144,8 @@ std::time_t Clanarina::getDatumIsteka() const { return this->datumIsteka; }
 int Clanarina::getPreostaloDolasaka() const { return this->preostaloDolasaka; }
 int Clanarina::getPreostaloTermina() const { return this->preostaloTermina; }
 const std::string& Clanarina::getKorisnickoImeTrenera() const { return this->korisnickoImeTrenera; }
-bool Clanarina::jeAktivna() const { return this->aktivna; }
+const std::string& Clanarina::getStatus() const { return this->status; }
+bool Clanarina::jeAktivna() const { return this->status == "aktivan"; }
 
 void Clanarina::setDatumPocetka(std::time_t datumPocetka) { this->datumPocetka = datumPocetka; }
 void Clanarina::setDatumIsteka(std::time_t datumIsteka) { this->datumIsteka = datumIsteka; }
@@ -153,7 +155,14 @@ void Clanarina::setKorisnickoImeTrenera(const std::string& korisnickoImeTrenera)
 {
     this->korisnickoImeTrenera = korisnickoImeTrenera;
 }
-void Clanarina::setAktivna(bool aktivna) { this->aktivna = aktivna; }
+void Clanarina::setStatus(const std::string& status)
+{
+    if (status != "aktivan" && status != "ceka" && status != "neaktivan")
+    {
+        throw std::invalid_argument("Neispravan status članarine.");
+    }
+    this->status = status;
+}
 
 std::string Clanarina::uRed() const
 {
@@ -176,7 +185,7 @@ std::string Clanarina::uRed() const
         std::to_string(this->preostaloDolasaka),
         std::to_string(this->preostaloTermina),
         this->korisnickoImeTrenera,
-        this->aktivna ? "aktivan" : "neaktivan"
+        this->status
     });
 }
 
@@ -187,7 +196,7 @@ Clanarina Clanarina::izReda(const std::string& linija)
     {
         throw std::invalid_argument("Neispravan format reda za članarinu.");
     }
-    if (polja[15] != "aktivan" && polja[15] != "neaktivan")
+    if (polja[15] != "aktivan" && polja[15] != "ceka" && polja[15] != "neaktivan")
     {
         throw std::invalid_argument("Neispravan status članarine.");
     }
@@ -208,5 +217,5 @@ Clanarina Clanarina::izReda(const std::string& linija)
         procitajCijeliBroj(polja[12]),
         procitajCijeliBroj(polja[13]),
         polja[14],
-        polja[15] == "aktivan");
+        polja[15]);
 }
