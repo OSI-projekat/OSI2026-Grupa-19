@@ -3,6 +3,56 @@
 #include "SkladisteFajlova.h"
 #include "Vrijeme.h"
 #include <vector>
+#include <map>
+
+namespace {
+  bool jeZavrsena(const Clanarina& clanarina, std::time_t sada) {
+    if(clanarina.getTip() == "trajanje") return clanarina.getDatumIsteka() <= sada;
+    else return clanarina.getPreostaloDolasaka() <= 0;
+  }
+
+  void aktiviraj(Clanarina& clanarina, std::time_t pocetak) {
+    clanarina.setStatus("aktivan");
+    clanarina.setDatumPocetka(pocetak);
+    if (clanarina.getTip() == "trajanje") {
+      clanarina.setDatumIsteka(vrijeme::dodajDane(pocetak, clanarina.getKolicina()));
+    }
+  }
+
+  bool osvjeziRedove(std::vector<std::string>& redovi, std::time_t sada) {
+    std::time_t danas = 0;
+    vrijeme::parsirajDatum(vrijeme::formatirajDatum(sada), danas);
+
+    std::map<int, Clanarina> prethodne;
+    bool promijenjeno = false;
+
+    for(std::string& red : redovi) {
+      Clanarina clanarina = Clanarina::izReda(red);
+      if(clanarina.getTip() == "personalni") continue;
+
+      auto prethodna = prethodne.find(clanarina.getClanId());
+      bool imaPrethodnu = prethodna != prethodne.end();
+
+      if(clanarina.getStatus() == "ceka" && (!imaPrethodnu || prethodna->second.getStatus() == "neaktivan")) {
+        std::time_t pocetak = danas;
+        if (imaPrethodnu && prethodna->second.getTip() == "trajanje") {
+          pocetak = prethodna->second.getDatumIsteka();
+        }
+        aktiviraj(clanarina, pocetak);
+        promijenjeno = true;
+      }
+
+      if(clanarina.getStatus() == "aktivan" && jeZavrsena(clanarina, sada)){
+        clanarina.setStatus("neaktivan");
+        promijenjeno = true;
+      }
+
+      red = clanarina.uRed();
+      prethodne[clanarina.getClanId()] = clanarina;
+    }
+    return promijenjeno;
+  }
+}
 
 std::string UpravljanjeClanarinama::iskoristiUlazak(int clanId, std::time_t sada, const std::filesystem::path& putanja) {
   std::string razlog = "nemate aktivnu članarinu.";
@@ -42,4 +92,13 @@ std::string UpravljanjeClanarinama::iskoristiUlazak(int clanId, std::time_t sada
     }
   });
   return razlog;
+}
+
+void UpravljanjeClanarinama::osvjeziClanarine(std::time_t sada, const std::filesystem::path& putanja) {
+  std::vector<std::string> redovi = SkladisteFajlova::procitajRedove(putanja);
+  if (!osvjeziRedove(redovi, sada)) return;
+
+  SkladisteFajlova::izmijeniRedove(putanja, [&](std::vector<std::string>& najnoviji) {
+    osvjeziRedove(najnoviji, sada);
+  });
 }

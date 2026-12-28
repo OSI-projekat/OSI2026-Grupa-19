@@ -1,6 +1,6 @@
 #include "Dogadjaji.h"
 #include "Vrijeme.h"
-
+#include "UpravljanjeClanarinama.h"
 
 namespace dogadjaji {
   void obradiVremenskeDogadjaje() {
@@ -8,6 +8,7 @@ namespace dogadjaji {
     otkaziTreninge(sada);
     obradiIstekPonuda(sada);
     zatvoriStarePosjete(sada);
+    UpravljanjeClanarinama::osvjeziClanarine(sada);
   }
 
   void otkaziTreninge(std::time_t /*t*/) {
