@@ -1,6 +1,8 @@
 #include "UpravljanjeGrupnimTreninzima.h"
 #include "Dogadjaji.h"
+#include "ListaCekanja.h"
 #include "Obavjestenje.h"
+#include "PrijavaGrupnog.h"
 #include "SkladisteFajlova.h"
 #include "Unos.h"
 #include "UpravljanjeZaposlenima.h"
@@ -139,16 +141,31 @@ bool UpravljanjeGrupnimTreninzima::imaPreklapanjeSaPersonalnimTreningom(
 
 std::vector<std::string> UpravljanjeGrupnimTreninzima::getPrijavljeneClanove(int treningId)
 {
-    // U Issue #15 popuniti učitavanjem prijavljenih članova iz fajla prijava
-    (void)treningId;
-    return {};
+    std::vector<std::string> clanovi;
+    for (const std::string& red : SkladisteFajlova::procitajRedove("data/prijave_grupnih.txt"))
+    {
+        PrijavaGrupnog prijava = PrijavaGrupnog::izReda(red);
+        if (prijava.getTreningId() == treningId && prijava.getStatus() == "prijavljen")
+        {
+            clanovi.push_back(std::to_string(prijava.getClanId()));
+        }
+    }
+    return clanovi;
 }
 
 std::vector<std::string> UpravljanjeGrupnimTreninzima::getClanoveNaListiCekanja(int treningId)
 {
-    // U Issue #15 popuniti učitavanjem članova sa liste čekanja iz fajla liste čekanja
-    (void)treningId;
-    return {};
+    std::vector<std::string> clanovi;
+    for (const std::string& red : SkladisteFajlova::procitajRedove("data/lista_cekanja.txt"))
+    {
+        ListaCekanja zapis = ListaCekanja::izReda(red);
+        if (zapis.getTreningId() == treningId &&
+            (zapis.getStatus() == "ceka" || zapis.getStatus() == "ponudjeno"))
+        {
+            clanovi.push_back(std::to_string(zapis.getClanId()));
+        }
+    }
+    return clanovi;
 }
 
 bool UpravljanjeGrupnimTreninzima::validirajTermin(
