@@ -3,6 +3,7 @@
 #include "UpravljanjeClanovima.h"
 #include "Vrijeme.h"
 #include <optional>
+#include "UpravljanjeClanarinama.h"
 
 namespace {
   // std::optional - clan ili nista
@@ -42,7 +43,11 @@ int UpravljanjePosjetama::brojPrisutnih(const std::filesystem::path& putanja) {
 }
 
 
+<<<<<<< HEAD
 std::string UpravljanjePosjetama::obradiKarticu(const std::string& brojKartice, int maxKapacitet, const std::filesystem::path& putanjaPosjete, const std::filesystem::path& putanjaClanovi) {
+=======
+std::string UpravljanjePosjetama::obradiKarticu(const std::string& brojKartice, int maxKapacitet, const std::filesystem::path& putanjaPosjete,const std::filesystem::path& putanjaClanovi,const std::filesystem::path& putanjaClanarine)  {
+>>>>>>> ec19ebd (#12 Provjera clanarine na ulazu)
   std::optional<Clan> clan = nadjiClana(brojKartice, putanjaClanovi);
   if (!clan.has_value()) {
     return "Greška: kartica " + brojKartice + " ne postoji.";
@@ -71,6 +76,14 @@ std::string UpravljanjePosjetama::obradiKarticu(const std::string& brojKartice, 
       return;
     }
 
+      if (!imaPersonalniTreningDanas(clan->getId(), sada)) {
+      std::string razlog = UpravljanjeClanarinama::iskoristiUlazak(clan->getId(), sada, putanjaClanarine);
+      if (!razlog.empty()) {
+        poruka = "Ulaz odbijen: " + razlog;
+        return;
+      }
+    }
+
     Posjeta nova(najveciId + 1, clan->getId(), sada);
     redovi.push_back(nova.uRed());
     poruka = "Ulaz je dozvoljen. Dobro došli, " + clan->getIme() + "!";
@@ -78,6 +91,7 @@ std::string UpravljanjePosjetama::obradiKarticu(const std::string& brojKartice, 
   return poruka;
 }
 
+<<<<<<< HEAD
 void UpravljanjePosjetama::zatvoriNezatvorenePosjete(std::time_t sada, const std::filesystem::path& putanja) {
   bool imaStarih = false;
   for(const Posjeta& posjeta : ucitajPosjete(putanja)){
@@ -97,4 +111,9 @@ void UpravljanjePosjetama::zatvoriNezatvorenePosjete(std::time_t sada, const std
       }
     }
   });
+=======
+bool UpravljanjePosjetama::imaPersonalniTreningDanas(int /*clanId*/, std::time_t /*sada*/) {
+  // Issue #21
+  return false;
+>>>>>>> ec19ebd (#12 Provjera clanarine na ulazu)
 }

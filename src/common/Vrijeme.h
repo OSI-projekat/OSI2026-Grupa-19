@@ -13,5 +13,6 @@ namespace vrijeme {
   long long razlikaUSatima(std::time_t od, std::time_t doVremena);
   long razlikaUDanima(std::time_t od, std::time_t doVremena);
   std::time_t dodajDane(std::time_t vrijeme, int brojDana);
+  int satUDanu(std::time_t vrijeme);
   bool istiDan(std::time_t a, std::time_t b);
 }
