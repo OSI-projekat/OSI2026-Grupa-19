@@ -2,6 +2,7 @@
 #include "Konfiguracija.h"
 #include "Unos.h"
 #include "UpravljanjeClanovima.h"
+#include "UpravljanjeGrupnimTreninzima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjePaketima.h"
 #include <iostream>
@@ -83,9 +84,16 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         }
 
         dogadjaji::obradiVremenskeDogadjaje();
-        std::cout << "Ova opcija još nije dostupna.\n";
-        unos::pauziraj();
-        unos::ocistiEkran();
+        if (izbor == 1)
+        {
+            UpravljanjeGrupnimTreninzima::prikaziMeniTrenera(nalog);
+        }
+        else
+        {
+            std::cout << "Ova opcija još nije dostupna.\n";
+            unos::pauziraj();
+            unos::ocistiEkran();
+        }
     }
 }
 
