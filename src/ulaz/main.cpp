@@ -3,6 +3,8 @@
 #include "Unos.h"
 #include <iostream>
 #include <stdexcept>
+#include "UpravljanjePosjetama.h"
+#include <string>
 
 int main()
 {
@@ -14,29 +16,28 @@ int main()
         return 1;
     }
 
-    unos::ocistiEkran();
-    std::cout << "Aplikacija 'ulaz' pokrenuta. Kapacitet: "
-              << konfiguracija.getMaxKapacitet()
-              << ", rok potvrde: "
-              << konfiguracija.getRokPotvrdeMinuti()
-              << " min.\n";
+        int kapacitet = konfiguracija.getMaxKapacitet();
 
     try
     {
-        dogadjaji::obradiVremenskeDogadjaje();
-
         while (true)
         {
-            int izbor = unos::prikaziMeni("Kontrola ulaza", {"Unos broja kartice"}, "Izlaz");
-            if (izbor == 0)
+            dogadjaji::obradiVremenskeDogadjaje();
+
+            unos::ocistiEkran();
+            std::cout << "=== Kontrola ulaza ===\n";
+            std::cout << "Prisutno: " << UpravljanjePosjetama::brojPrisutnih() << " / " << kapacitet << "\n\n";
+
+            std::string kartica = unos::unesiTekst("Unesite broj kartice (0 za izlaz): ");
+            if (kartica == "0")
             {
                 break;
             }
 
             dogadjaji::obradiVremenskeDogadjaje();
-            std::cout << "Ova opcija još nije dostupna.\n";
+            std::cout << "\n" << UpravljanjePosjetama::obradiKarticu(kartica, kapacitet) << "\n";
+            std::cout << "Prisutno: " << UpravljanjePosjetama::brojPrisutnih() << " / " << kapacitet << "\n";
             unos::pauziraj();
-            unos::ocistiEkran();
         }
     }
     catch (const std::exception &greska)
@@ -44,5 +45,7 @@ int main()
         std::cout << "\nGreška: " << greska.what() << "\n";
         return 1;
     }
+
     return 0;
 }
+
