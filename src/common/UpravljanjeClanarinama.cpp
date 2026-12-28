@@ -64,8 +64,10 @@ std::string UpravljanjeClanarinama::iskoristiUlazak(int clanId, std::time_t sada
 
       // preskoci tudje, one koje cekaju i personalne pakete
       if (clanarina.getClanId() != clanId || clanarina.getStatus() == "ceka" || clanarina.getTip() == "personalni") continue;
-
-      if (clanarina.getTip() == "trajanje" && clanarina.getDatumIsteka() <= sada) {
+      if (clanarina.getStatus() == "zamrznuta") {
+        razlog = "članarina je zamrznuta, ponovo važi od " + vrijeme::formatirajDatum(clanarina.getKrajZamrzavanja());
+      }
+      else if (clanarina.getTip() == "trajanje" && clanarina.getDatumIsteka() <= sada) {
         razlog = "članarina je istekla " + vrijeme::formatirajDatum(clanarina.getDatumIsteka());
       }
       else if (clanarina.getTip() == "dolasci" && clanarina.getPreostaloDolasaka() <= 0) {
