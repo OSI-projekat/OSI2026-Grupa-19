@@ -2,8 +2,10 @@
 #include "Konfiguracija.h"
 #include "Unos.h"
 #include "UpravljanjeClanovima.h"
+#include "UpravljanjeGrupnimTreninzima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjePaketima.h"
+#include "UpravljanjeUplatama.h"
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -45,6 +47,14 @@ void prikaziMeniRecepcionera(const KorisnickiNalog &nalog)
         {
             UpravljanjeClanovima::izmijeniPodatkeClana();
         }
+        else if (izbor == 3)
+        {
+            UpravljanjeUplatama::evidentirajUplatu();
+        }
+        else if (izbor == 5)
+        {
+            UpravljanjeUplatama::prikaziPrebacivanjePreostalihTermina();
+        }
         else
         {
             std::cout << "Ova opcija još nije dostupna.\n";
@@ -83,9 +93,16 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         }
 
         dogadjaji::obradiVremenskeDogadjaje();
-        std::cout << "Ova opcija još nije dostupna.\n";
-        unos::pauziraj();
-        unos::ocistiEkran();
+        if (izbor == 1)
+        {
+            UpravljanjeGrupnimTreninzima::prikaziMeniTrenera(nalog);
+        }
+        else
+        {
+            std::cout << "Ova opcija još nije dostupna.\n";
+            unos::pauziraj();
+            unos::ocistiEkran();
+        }
     }
 }
 
