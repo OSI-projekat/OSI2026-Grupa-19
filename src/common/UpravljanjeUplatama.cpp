@@ -255,6 +255,13 @@ namespace
         bool imaAktivnu = false;
         for (const Clanarina& clanarina : ucitajClanarine(putanjaClanarine))
         {
+        if (clanarina.getClanId() == clan.getId() && clanarina.getStatus() == "zamrznuta")
+            {
+                imaAktivnu = true;
+                std::cout << "Zamrznuta: " << clanarina.getNazivPaketa()
+                          << " | ponovo važi od " << vrijeme::formatirajDatum(clanarina.getKrajZamrzavanja()) << "\n";
+                continue;
+            }
             if (clanarina.getClanId() != clan.getId() ||
                 (clanarina.getStatus() != "ceka" && !clanarinaJeAktivna(clanarina)))
             {
@@ -301,6 +308,8 @@ namespace
                 std::cout << "\n";
             }
         }
+
+        
         if (!imaAktivnu)
         {
             std::cout << "Nema aktivne članarine.\n";
@@ -439,7 +448,7 @@ void UpravljanjeUplatama::evidentirajUplatu(
                 postojeca.getDatumPocetka() > sada &&
                 !vrijeme::istiDan(postojeca.getDatumPocetka(), sada);
             const bool jeAktivnaIliNaCekanju =
-                postojeca.getStatus() == "ceka" ||
+                postojeca.getStatus() == "ceka" ||postojeca.getStatus() == "zamrznuta" ||
                 buducaAktivnaClanarina ||
                 clanarinaJeAktivna(postojeca);
             if (paket.getTip() == "personalni" ||

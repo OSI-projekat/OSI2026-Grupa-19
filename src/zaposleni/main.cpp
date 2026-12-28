@@ -9,6 +9,7 @@
 #include <iostream>
 #include <optional>
 #include <stdexcept>
+#include "ZamrzavanjeClanarine.h"
 
 namespace
 {
@@ -50,6 +51,10 @@ void prikaziMeniRecepcionera(const KorisnickiNalog &nalog)
         else if (izbor == 3)
         {
             UpravljanjeUplatama::evidentirajUplatu();
+        }
+         else if (izbor == 4)
+        {
+            ZamrzavanjeClanarine::prikazi();
         }
         else if (izbor == 5)
         {

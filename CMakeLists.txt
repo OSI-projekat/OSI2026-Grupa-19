@@ -34,6 +34,7 @@ add_library(common STATIC
     src/common/Paket.cpp
     src/common/UpravljanjePaketima.cpp
     src/common/Clanarina.cpp
+    src/common/ZamrzavanjeClanarine.cpp
     src/common/Uplata.cpp
     src/common/Racun.cpp
     src/common/UpravljanjeUplatama.cpp
