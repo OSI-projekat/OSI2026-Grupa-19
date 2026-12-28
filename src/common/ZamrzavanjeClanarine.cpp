@@ -98,9 +98,8 @@ bool ZamrzavanjeClanarine::zamrzni(int clanarinaId, std::time_t pocetak, int bro
       Clanarina clanarina = Clanarina::izReda(red);
 
       if (clanarina.getId() == clanarinaId) {
-        if (clanarina.getTip() == "personalni") return;
-        if (clanarina.getTip() == "trajanje" && pocetak >= clanarina.getDatumIsteka()) return;
-        if (clanarina.getTip() == "dolasci" && clanarina.getPreostaloDolasaka() <= 0) return;
+        if (clanarina.getTip() != "trajanje") return;
+        if (pocetak >= clanarina.getDatumIsteka()) return;
         if (clanarina.getStatus() != "aktivan" || clanarina.jeZamrzavanjeIskoristeno()) return;
 
         clanarina.setZamrzavanje(pocetak, vrijeme::dodajDane(pocetak, brojDana));
@@ -145,6 +144,12 @@ void ZamrzavanjeClanarine::prikazi(const std::filesystem::path& putanjaClanovi, 
   if (naDane) std::cout << "Važi do: " << vrijeme::formatirajDatum(clanarina->getDatumIsteka()) << "\n";
   else std::cout << "Preostalo dolazaka: " << clanarina->getPreostaloDolasaka() << "\n";
   std::cout << "Zamrzavanje iskorišteno: " << (clanarina->jeZamrzavanjeIskoristeno() ? "da" : "ne") << "\n\n";
+
+  if (!naDane) {
+    std::cout << "Zamrzavanje nije moguće: paket sa brojem dolazaka nema datum isteka.\n";
+    unos::pauziraj();
+    return;
+  }
 
   if (clanarina->jeZamrzavanjeIskoristeno()) {
     std::cout << "Zamrzavanje nije moguće: za ovaj paket je već iskorišteno.\n";
