@@ -14,7 +14,9 @@ namespace dogadjaji {
   }
 
   void otkaziTreninge(std::time_t /*t*/) {
-    // Issue #18
+    // Issue #18: za zakazane treninge sa <= 3h do pocetka i provjera3hIzvrsena == false
+    // provjeriti broj prijavljenih < min ILI UpravljanjeZamjenama::imaOtvorenZahtjevZaTrening(treningId);
+    // pri otkazivanju pozvati UpravljanjeZamjenama::oznaciZahtjevKaoIstekao(treningId).
   }
   void obradiIstekPonuda(std::time_t /*t*/) {
     // Issue #16

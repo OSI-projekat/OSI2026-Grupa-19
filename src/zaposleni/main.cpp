@@ -6,6 +6,7 @@
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjePaketima.h"
 #include "UpravljanjeUplatama.h"
+#include "UpravljanjeZamjenama.h"
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -102,6 +103,10 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         {
             UpravljanjeGrupnimTreninzima::prikaziMeniTrenera(nalog);
         }
+        else if (izbor == 3)
+        {
+            UpravljanjeZamjenama::prikaziMeniTrenera(nalog);
+        }
         else
         {
             std::cout << "Ova opcija još nije dostupna.\n";
@@ -145,6 +150,10 @@ void prikaziMeniUprave(KorisnickiNalog &nalog)
         if (izbor == 1)
         {
             UpravljanjePaketima::prikaziMeni();
+        }
+        else if (izbor == 2)
+        {
+            UpravljanjeZamjenama::prikaziMeniUprave();
         }
         else if (izbor == 4)
         {
