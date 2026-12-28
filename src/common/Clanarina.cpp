@@ -146,6 +146,13 @@ int Clanarina::getPreostaloTermina() const { return this->preostaloTermina; }
 const std::string& Clanarina::getKorisnickoImeTrenera() const { return this->korisnickoImeTrenera; }
 const std::string& Clanarina::getStatus() const { return this->status; }
 bool Clanarina::jeAktivna() const { return this->status == "aktivan"; }
+bool Clanarina::jeZamrzavanjeIskoristeno() const { return this->pocetakZamrzavanja != 0; }
+std::time_t Clanarina::getPocetakZamrzavanja() const {
+    return this->pocetakZamrzavanja;
+}
+std::time_t Clanarina::getKrajZamrzavanja() const {
+    return this->krajZamrzavanja;
+}
 
 void Clanarina::setDatumPocetka(std::time_t datumPocetka) { this->datumPocetka = datumPocetka; }
 void Clanarina::setDatumIsteka(std::time_t datumIsteka) { this->datumIsteka = datumIsteka; }
@@ -157,11 +164,18 @@ void Clanarina::setKorisnickoImeTrenera(const std::string& korisnickoImeTrenera)
 }
 void Clanarina::setStatus(const std::string& status)
 {
-    if (status != "aktivan" && status != "ceka" && status != "neaktivan")
+    if (status != "aktivan" && status != "ceka" && status != "neaktivan" && status != "zamrznuta")
     {
         throw std::invalid_argument("Neispravan status članarine.");
     }
     this->status = status;
+}
+
+
+void Clanarina::setZamrzavanje(std::time_t pocetak, std::time_t kraj)
+{
+    this->pocetakZamrzavanja = pocetak;
+    this->krajZamrzavanja = kraj;
 }
 
 std::string Clanarina::uRed() const
@@ -185,23 +199,25 @@ std::string Clanarina::uRed() const
         std::to_string(this->preostaloDolasaka),
         std::to_string(this->preostaloTermina),
         this->korisnickoImeTrenera,
-        this->status
+        this->status,
+        formatirajDatum(this->pocetakZamrzavanja),
+        formatirajDatum(this->krajZamrzavanja)
     });
 }
 
 Clanarina Clanarina::izReda(const std::string& linija)
 {
     std::vector<std::string> polja = FormatPodatka::razdvojiRed(linija);
-    if (polja.size() != 16)
+    if (polja.size() != 18)
     {
         throw std::invalid_argument("Neispravan format reda za članarinu.");
     }
-    if (polja[15] != "aktivan" && polja[15] != "ceka" && polja[15] != "neaktivan")
+    if (polja[15] != "aktivan" && polja[15] != "ceka" && polja[15] != "neaktivan" && polja[15] != "zamrznuta")
     {
         throw std::invalid_argument("Neispravan status članarine.");
     }
 
-    return Clanarina(
+    Clanarina clanarina(
         procitajCijeliBroj(polja[0]),
         procitajCijeliBroj(polja[1]),
         procitajCijeliBroj(polja[2]),
@@ -218,4 +234,6 @@ Clanarina Clanarina::izReda(const std::string& linija)
         procitajCijeliBroj(polja[13]),
         polja[14],
         polja[15]);
+        clanarina.setZamrzavanje(procitajDatum(polja[16]), procitajDatum(polja[17]));
+    return clanarina;
 }

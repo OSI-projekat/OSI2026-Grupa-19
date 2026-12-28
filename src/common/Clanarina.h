@@ -22,6 +22,8 @@ private:
     int preostaloTermina;
     std::string korisnickoImeTrenera;
     std::string status;
+    std::time_t pocetakZamrzavanja = 0;
+    std::time_t krajZamrzavanja = 0;
 
 public:
     Clanarina();
@@ -59,14 +61,16 @@ public:
     const std::string& getKorisnickoImeTrenera() const;
     const std::string& getStatus() const;
     bool jeAktivna() const;
-
+    bool jeZamrzavanjeIskoristeno() const;
+    std::time_t getPocetakZamrzavanja() const;
+    std::time_t getKrajZamrzavanja() const;
     void setDatumPocetka(std::time_t datumPocetka);
     void setDatumIsteka(std::time_t datumIsteka);
     void setPreostaloDolasaka(int preostaloDolasaka);
     void setPreostaloTermina(int preostaloTermina);
     void setKorisnickoImeTrenera(const std::string& korisnickoImeTrenera);
     void setStatus(const std::string& status);
-
+    void setZamrzavanje(std::time_t pocetak, std::time_t kraj);
     std::string uRed() const;
     static Clanarina izReda(const std::string& linija);
 };
