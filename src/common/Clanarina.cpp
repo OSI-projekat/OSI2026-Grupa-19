@@ -208,7 +208,7 @@ std::string Clanarina::uRed() const
 Clanarina Clanarina::izReda(const std::string& linija)
 {
     std::vector<std::string> polja = FormatPodatka::razdvojiRed(linija);
-    if (polja.size() != 18)
+    if (polja.size() != 16 && polja.size() != 18)
     {
         throw std::invalid_argument("Neispravan format reda za članarinu.");
     }
@@ -234,6 +234,6 @@ Clanarina Clanarina::izReda(const std::string& linija)
         procitajCijeliBroj(polja[13]),
         polja[14],
         polja[15]);
-        clanarina.setZamrzavanje(procitajDatum(polja[16]), procitajDatum(polja[17]));
+        if (polja.size() == 18) clanarina.setZamrzavanje(procitajDatum(polja[16]), procitajDatum(polja[17]));
     return clanarina;
 }

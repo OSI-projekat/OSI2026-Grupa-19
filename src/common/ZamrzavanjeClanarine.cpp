@@ -10,6 +10,7 @@
 #include <iostream>
 
 namespace {
+  const int NAJVISE_DANA = 3650;
   // status koji clanarina treba da ima u ovom trenutku
   std::string odrediStatus(const Clanarina& clanarina, std::time_t sada) {
     // zamrzavanje je u toku
@@ -87,6 +88,9 @@ void ZamrzavanjeClanarine::azuriraj(std::time_t sada, const std::filesystem::pat
 }
 
 bool ZamrzavanjeClanarine::zamrzni(int clanarinaId, std::time_t pocetak, int brojDana, const std::filesystem::path& putanja) {
+  std::time_t sada = vrijeme::trenutnoVrijeme();
+  if (brojDana <= 0 || brojDana > NAJVISE_DANA) return false;
+  if (pocetak < sada && !vrijeme::istiDan(pocetak, sada)) return false;
   bool uspjelo = false;
   SkladisteFajlova::izmijeniRedove(putanja, [&](std::vector<std::string>& redovi) {
     int clanId = 0;
@@ -94,6 +98,9 @@ bool ZamrzavanjeClanarine::zamrzni(int clanarinaId, std::time_t pocetak, int bro
       Clanarina clanarina = Clanarina::izReda(red);
 
       if (clanarina.getId() == clanarinaId) {
+        if (clanarina.getTip() == "personalni") return;
+        if (clanarina.getTip() == "trajanje" && pocetak >= clanarina.getDatumIsteka()) return;
+        if (clanarina.getTip() == "dolasci" && clanarina.getPreostaloDolasaka() <= 0) return;
         if (clanarina.getStatus() != "aktivan" || clanarina.jeZamrzavanjeIskoristeno()) return;
 
         clanarina.setZamrzavanje(pocetak, vrijeme::dodajDane(pocetak, brojDana));
@@ -157,7 +164,7 @@ void ZamrzavanjeClanarine::prikazi(const std::filesystem::path& putanjaClanovi, 
     }
     else break;
   }
-  int brojDana = unos::unesiCijeliBroj("Broj dana: ", 1, 365);
+  int brojDana = unos::unesiCijeliBroj("Broj dana: ", 1, NAJVISE_DANA);
 
   std::string pitanje = "Zamrznuti članarinu od " + vrijeme::formatirajDatum(pocetak) + ", broj dana: " + std::to_string(brojDana) + "?";
   if (unos::prikaziMeni(pitanje, {"Potvrdi"}, "Odustani") == 0) return;
