@@ -2,6 +2,7 @@
 #include "Dogadjaji.h"
 #include "Unos.h"
 #include "UpravljanjeNalozima.h"
+#include "UpravljanjePrijavamaGrupnih.h"
 
 #include <iostream>
 #include <optional>
@@ -37,9 +38,16 @@ namespace
             }
 
             dogadjaji::obradiVremenskeDogadjaje();
-            std::cout << "Ova opcija još nije dostupna.\n";
-            unos::pauziraj();
-            unos::ocistiEkran();
+            if (izbor == 1)
+            {
+                UpravljanjePrijavamaGrupnih::prikaziMeniClana(nalog);
+            }
+            else
+            {
+                std::cout << "Ova opcija još nije dostupna.\n";
+                unos::pauziraj();
+                unos::ocistiEkran();
+            }
         }
     }
 }
