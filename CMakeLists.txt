@@ -38,6 +38,9 @@ add_library(common STATIC
     src/common/Clan.cpp
     src/common/UpravljanjeClanovima.cpp
     src/common/UpravljanjeNalozima.cpp
+    src/common/GrupniTrening.cpp
+    src/common/Obavjestenje.cpp
+    src/common/UpravljanjeGrupnimTreninzima.cpp
 )
 target_include_directories(common PUBLIC src/common)
 target_link_libraries(common PUBLIC Threads::Threads)
