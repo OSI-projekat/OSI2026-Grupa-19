@@ -680,7 +680,8 @@ bool UpravljanjePrijavamaGrupnih::prijaviClanaNaTrening(
         }
 
         std::vector<ListaCekanja> listaCekanja = ucitajListuCekanja(putanjaListaCekanja);
-        std::size_t brojNaListiCekanja = 0;
+        std::size_t brojCeka = 0;
+        unsigned int brojPonudjenih = 0;
         for (const ListaCekanja& zapis : listaCekanja)
         {
             if (zapis.getTreningId() == treningId &&
@@ -692,16 +693,25 @@ bool UpravljanjePrijavamaGrupnih::prijaviClanaNaTrening(
                     poruka = "Prijava odbijena: već se nalazite na listi čekanja za ovaj grupni trening.";
                     return;
                 }
-                ++brojNaListiCekanja;
+                if (zapis.getStatus() == "ceka")
+                {
+                    ++brojCeka;
+                }
+                else
+                {
+                    ++brojPonudjenih;
+                }
             }
         }
 
-        if (brojNaListiCekanja == 0 && brojPrijavljenih < izabraniTrening->getMaxUcesnika())
+        if (brojCeka == 0 &&
+            brojPrijavljenih + brojPonudjenih < izabraniTrening->getMaxUcesnika())
         {
             PrijavaGrupnog novaPrijava(najveciId + 1, treningId, clanId, sada, "prijavljen");
             redovi.push_back(novaPrijava.uRed());
             upisanNaTrening = true;
-            slobodnihPoslijePrijave = izabraniTrening->getMaxUcesnika() - (brojPrijavljenih + 1);
+            slobodnihPoslijePrijave =
+                izabraniTrening->getMaxUcesnika() - (brojPrijavljenih + brojPonudjenih + 1);
         }
         else
         {
@@ -779,14 +789,17 @@ bool UpravljanjePrijavamaGrupnih::oslobodiMjestoZaListuCekanja(
     const std::filesystem::path& putanjaPrijave,
     const std::filesystem::path& putanjaListaCekanja,
     const std::filesystem::path& putanjaObavjestenja,
-    const std::filesystem::path& putanjaConfig)
+    const std::filesystem::path& putanjaConfig,
+    std::optional<std::time_t> referentnoVrijeme)
 {
     if (treningId <= 0)
     {
         return false;
     }
 
-    std::time_t sada = vrijeme::trenutnoVrijeme();
+    std::time_t sada = referentnoVrijeme.has_value()
+        ? referentnoVrijeme.value()
+        : vrijeme::trenutnoVrijeme();
     std::optional<GrupniTrening> trening = pronadjiTreningPoId(treningId, putanjaTreninzi);
     if (!trening.has_value() ||
         trening->getStatus() != "zakazan" ||
@@ -1277,7 +1290,8 @@ void UpravljanjePrijavamaGrupnih::obradiIstekPonuda(
                     putanjaPrijave,
                     putanjaListaCekanja,
                     putanjaObavjestenja,
-                    putanjaConfig))
+                    putanjaConfig,
+                    sada))
             {
                 break;
             }

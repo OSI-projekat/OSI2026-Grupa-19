@@ -7,6 +7,7 @@
 
 #include <ctime>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,7 +42,8 @@ public:
         const std::filesystem::path& putanjaPrijave = "data/prijave_grupnih.txt",
         const std::filesystem::path& putanjaListaCekanja = "data/lista_cekanja.txt",
         const std::filesystem::path& putanjaObavjestenja = "data/obavjestenja.txt",
-        const std::filesystem::path& putanjaConfig = "data/config.txt");
+        const std::filesystem::path& putanjaConfig = "data/config.txt",
+        std::optional<std::time_t> referentnoVrijeme = std::nullopt);
 
     static bool odjaviClanaSaTreninga(
         int clanId,
