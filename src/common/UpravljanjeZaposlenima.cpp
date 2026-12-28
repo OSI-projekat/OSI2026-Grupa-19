@@ -876,9 +876,8 @@ void UpravljanjeZaposlenima::prikaziListuZaposlenih(
 
 void UpravljanjeZaposlenima::obradiDeaktivacijuTrenera(const std::string& korisnickoImeTrenera)
 {
-    // TODO (M3/M4): Prilikom deaktivacije trenera obraditi buduće treninge:
-    // 1. Otvoriti zahtjeve za zamjenu za buduće grupne treninge ovog trenera (SU-12).
-    // 2. Otkazati buduće personalne treninge, vratiti termine u pakete i obavijestiti članove (SU-17, A2).
+    // TODO (#19): Obraditi buduće grupne treninge nakon deaktivacije trenera.
+    // TODO (#21): Obraditi buduće personalne termine nakon deaktivacije trenera.
     (void)korisnickoImeTrenera;
 }
 
