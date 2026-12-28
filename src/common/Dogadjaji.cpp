@@ -1,8 +1,12 @@
 #include "Dogadjaji.h"
 #include "UpravljanjePrijavamaGrupnih.h"
 #include "Vrijeme.h"
+<<<<<<< HEAD
 #include "ZamrzavanjeClanarine.h"
 #include "UpravljanjePosjetama.h"
+=======
+#include "UpravljanjeClanarinama.h"
+>>>>>>> ebcb668 (#12 Automatska aktivacija i istek clanarina)
 
 namespace dogadjaji {
   void obradiVremenskeDogadjaje() {
@@ -10,7 +14,11 @@ namespace dogadjaji {
     otkaziTreninge(sada);
     obradiIstekPonuda(sada);
     zatvoriStarePosjete(sada);
+<<<<<<< HEAD
     ZamrzavanjeClanarine::azuriraj(sada);
+=======
+    UpravljanjeClanarinama::osvjeziClanarine(sada);
+>>>>>>> ebcb668 (#12 Automatska aktivacija i istek clanarina)
   }
 
   void otkaziTreninge(std::time_t /*t*/) {
