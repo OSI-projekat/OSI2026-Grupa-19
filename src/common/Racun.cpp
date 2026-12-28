@@ -459,7 +459,15 @@ bool Racun::generisi(
     if (format == "pdf")
     {
         izgenerisanaPutanja = direktorijum / nazivFajla(uplata, "pdf");
-        const std::string pdf = napraviPdf(uplata, clan, clanarina);
+        std::string pdf;
+        try
+        {
+            pdf = napraviPdf(uplata, clan, clanarina);
+        }
+        catch (const std::exception&)
+        {
+            return false;
+        }
         std::ofstream izlaz(izgenerisanaPutanja, std::ios::out | std::ios::trunc | std::ios::binary);
         if (!izlaz.is_open())
         {

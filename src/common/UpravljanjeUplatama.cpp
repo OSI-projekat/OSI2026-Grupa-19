@@ -157,9 +157,15 @@ namespace
         {
             return false;
         }
+        const std::time_t sada = vrijeme::trenutnoVrijeme();
+        if (clanarina.getDatumPocetka() > sada &&
+            !vrijeme::istiDan(clanarina.getDatumPocetka(), sada))
+        {
+            return false;
+        }
         if (clanarina.getTip() == "trajanje")
         {
-            return clanarina.getDatumIsteka() >= vrijeme::trenutnoVrijeme();
+            return clanarina.getDatumIsteka() >= sada;
         }
         if (clanarina.getTip() == "dolasci")
         {
@@ -382,7 +388,17 @@ void UpravljanjeUplatama::evidentirajUplatu(
         }
     }
 
-    std::time_t trazeniPocetak = unos::unesiDatum("Datum početka članarine (DD.MM.GGGG.): ");
+    std::time_t trazeniPocetak = 0;
+    while (true)
+    {
+        trazeniPocetak = unos::unesiDatum("Datum početka članarine (DD.MM.GGGG.): ");
+        const std::time_t sada = vrijeme::trenutnoVrijeme();
+        if (trazeniPocetak >= sada || vrijeme::istiDan(trazeniPocetak, sada))
+        {
+            break;
+        }
+        std::cout << "Greška: datum početka članarine ne može biti u prošlosti.\n";
+    }
     int formatIzbor = unos::prikaziMeni(
         "Format računa",
         {"TXT", "PDF"},
@@ -412,37 +428,46 @@ void UpravljanjeUplatama::evidentirajUplatu(
     SkladisteFajlova::izmijeniRedove(putanjaClanarine, [&](std::vector<std::string>& redovi)
     {
         int najveciId = 0;
-        std::optional<Clanarina> aktivnaClanarina;
+        std::optional<Clanarina> prethodnaClanarina;
         for (const std::string& red : redovi)
         {
             Clanarina postojeca = Clanarina::izReda(red);
             najveciId = std::max(najveciId, postojeca.getId());
+            const std::time_t sada = vrijeme::trenutnoVrijeme();
+            const bool buducaAktivnaClanarina =
+                postojeca.getStatus() == "aktivan" &&
+                postojeca.getDatumPocetka() > sada &&
+                !vrijeme::istiDan(postojeca.getDatumPocetka(), sada);
+            const bool jeAktivnaIliNaCekanju =
+                postojeca.getStatus() == "ceka" ||
+                buducaAktivnaClanarina ||
+                clanarinaJeAktivna(postojeca);
             if (paket.getTip() == "personalni" ||
                 postojeca.getClanId() != clan->getId() ||
-                !clanarinaJeAktivna(postojeca) ||
+                !jeAktivnaIliNaCekanju ||
                 postojeca.getTip() == "personalni")
             {
                 continue;
             }
 
-            if (!aktivnaClanarina.has_value() ||
+            if (!prethodnaClanarina.has_value() ||
                 (postojeca.getTip() == "dolasci" &&
-                 aktivnaClanarina->getTip() != "dolasci") ||
-                postojeca.getId() > aktivnaClanarina->getId())
+                 prethodnaClanarina->getTip() != "dolasci") ||
+                postojeca.getId() > prethodnaClanarina->getId())
             {
-                aktivnaClanarina = postojeca;
+                prethodnaClanarina = postojeca;
             }
         }
 
         std::time_t pocetak = trazeniPocetak;
         std::time_t kraj = 0;
         std::string status = "aktivan";
-        if (aktivnaClanarina.has_value())
+        if (prethodnaClanarina.has_value())
         {
             status = "ceka";
-            if (aktivnaClanarina->getTip() == "trajanje")
+            if (prethodnaClanarina->getTip() == "trajanje")
             {
-                pocetak = aktivnaClanarina->getDatumIsteka();
+                pocetak = prethodnaClanarina->getDatumIsteka();
             }
         }
 
