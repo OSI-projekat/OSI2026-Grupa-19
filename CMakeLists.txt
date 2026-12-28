@@ -43,6 +43,7 @@ add_library(common STATIC
     src/common/UpravljanjeClanovima.cpp
     src/common/Posjeta.cpp
     src/common/UpravljanjePosjetama.cpp
+    src/common/UpravljanjeClanarinama.cpp
     src/common/UpravljanjeNalozima.cpp
     src/common/GrupniTrening.cpp
     src/common/Obavjestenje.cpp
