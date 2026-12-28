@@ -156,7 +156,7 @@ namespace
         if (najkasnijaZabrana > 0)
         {
             porukaGreske = "Prijava odbijena: imate aktivnu zabranu prijave na grupne treninge do " +
-                           vrijeme::formatirajDatum(najkasnijaZabrana) + ".";
+                           vrijeme::formatirajDatum(najkasnijaZabrana);
             return false;
         }
 
@@ -299,8 +299,7 @@ std::vector<GrupniTrening> UpravljanjePrijavamaGrupnih::prikaziSedmicniRasporedZ
     }
 
     std::time_t sada = vrijeme::trenutnoVrijeme();
-    std::time_t ponedjeljak = pocetakTekuceSedmice(sada);
-    std::time_t nedjelja = vrijeme::dodajDane(ponedjeljak, 6);
+    std::time_t nedjelja = vrijeme::dodajDane(sada, 6);
 
     std::vector<GrupniTrening> dostupniTreninzi;
     for (const GrupniTrening& trening : sviTreninzi)
@@ -310,7 +309,7 @@ std::vector<GrupniTrening> UpravljanjePrijavamaGrupnih::prikaziSedmicniRasporedZ
             continue;
         }
 
-        long razlikaDana = vrijeme::razlikaUDanima(ponedjeljak, trening.getDatumIVrijemePocetka());
+        long razlikaDana = vrijeme::razlikaUDanima(sada, trening.getDatumIVrijemePocetka());
         if (razlikaDana >= 0 && razlikaDana <= 6)
         {
             dostupniTreninzi.push_back(trening);
@@ -329,7 +328,7 @@ std::vector<GrupniTrening> UpravljanjePrijavamaGrupnih::prikaziSedmicniRasporedZ
               });
 
     std::cout << "\n=== Sedmični raspored grupnih treninga ("
-              << vrijeme::formatirajDatum(ponedjeljak) << " - "
+              << vrijeme::formatirajDatum(sada) << " - "
               << vrijeme::formatirajDatum(nedjelja) << ") ===\n";
 
     if (dostupniTreninzi.empty())
@@ -340,7 +339,8 @@ std::vector<GrupniTrening> UpravljanjePrijavamaGrupnih::prikaziSedmicniRasporedZ
 
     for (const GrupniTrening& trening : dostupniTreninzi)
     {
-        long danIndeks = vrijeme::razlikaUDanima(ponedjeljak, trening.getDatumIVrijemePocetka());
+        long danIndeks =
+            vrijeme::razlikaUDanima(pocetakTekuceSedmice(sada), trening.getDatumIVrijemePocetka()) % 7;
         unsigned int prijavljeno = brojPrijavljenih[trening.getId()];
         unsigned int slobodnihMjesta = (prijavljeno >= trening.getMaxUcesnika())
             ? 0
