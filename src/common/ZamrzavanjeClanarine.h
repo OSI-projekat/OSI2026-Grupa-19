@@ -5,4 +5,5 @@
 class ZamrzavanjeClanarine {
   public:
     static void azuriraj(std::time_t sada, const std::filesystem::path& putanja = "data/clanarine.txt");
+    static bool zamrzni(int clanarinaId, std::time_t pocetak, int brojDana, const std::filesystem::path& putanja = "data/clanarine.txt");
 };

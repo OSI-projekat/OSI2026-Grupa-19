@@ -39,3 +39,35 @@ void ZamrzavanjeClanarine::azuriraj(std::time_t sada, const std::filesystem::pat
     azurirajRedove(najnoviji, sada);
   });
 }
+
+bool ZamrzavanjeClanarine::zamrzni(int clanarinaId, std::time_t pocetak, int brojDana, const std::filesystem::path& putanja) {
+  bool uspjelo = false;
+  SkladisteFajlova::izmijeniRedove(putanja, [&](std::vector<std::string>& redovi) {
+    int clanId = 0;
+    for (std::string& red : redovi) {
+      Clanarina clanarina = Clanarina::izReda(red);
+
+      if (clanarina.getId() == clanarinaId) {
+        if (clanarina.getStatus() != "aktivan" || clanarina.jeZamrzavanjeIskoristeno()) return;
+
+        clanarina.setZamrzavanje(pocetak, vrijeme::dodajDane(pocetak, brojDana));
+        if (clanarina.getTip() == "trajanje") {
+          clanarina.setDatumIsteka(vrijeme::dodajDane(clanarina.getDatumIsteka(), brojDana));
+          clanId = clanarina.getClanId();
+        }
+        clanarina.setStatus(odrediStatus(clanarina, vrijeme::trenutnoVrijeme()));
+        red = clanarina.uRed();
+        uspjelo = true;
+      }
+      // clanarine koje cekaju iza nje pomjeraju se za isti broj dana
+      else if (clanId != 0 && clanarina.getClanId() == clanId && clanarina.getStatus() == "ceka" && clanarina.getTip() != "personalni") {
+        clanarina.setDatumPocetka(vrijeme::dodajDane(clanarina.getDatumPocetka(), brojDana));
+        if (clanarina.getTip() == "trajanje") {
+          clanarina.setDatumIsteka(vrijeme::dodajDane(clanarina.getDatumIsteka(), brojDana));
+        }
+        red = clanarina.uRed();
+      }
+    }
+  });
+  return uspjelo;
+}
