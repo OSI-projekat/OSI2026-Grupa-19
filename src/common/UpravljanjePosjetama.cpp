@@ -12,8 +12,17 @@ namespace {
     }
     return std::nullopt;
   }
-}
 
+  bool trebaZatvoriti(const Posjeta& posjeta, std::time_t sada) {
+    return posjeta.jePrisutan() && posjeta.getVrijemeUlaska() < sada && !vrijeme::istiDan(posjeta.getVrijemeUlaska(), sada);
+  }
+
+  std::time_t krajDana(std::time_t ulazak) {
+    std::time_t kraj = 0;
+    vrijeme::parsirajVrijeme(vrijeme::formatirajDatum(ulazak) + " 23:59", kraj);
+    return kraj;
+  }
+}
 std::vector<Posjeta> UpravljanjePosjetama::ucitajPosjete(const std::filesystem::path& putanja) {
   std::vector<Posjeta> posjete;
   for(const std::string& red : SkladisteFajlova::procitajRedove(putanja)) {
@@ -33,9 +42,7 @@ int UpravljanjePosjetama::brojPrisutnih(const std::filesystem::path& putanja) {
 }
 
 
-std::string UpravljanjePosjetama::obradiKarticu(const std::string& brojKartice, int maxKapacitet,
-                                                const std::filesystem::path& putanjaPosjete,
-                                                const std::filesystem::path& putanjaClanovi) {
+std::string UpravljanjePosjetama::obradiKarticu(const std::string& brojKartice, int maxKapacitet, const std::filesystem::path& putanjaPosjete, const std::filesystem::path& putanjaClanovi) {
   std::optional<Clan> clan = nadjiClana(brojKartice, putanjaClanovi);
   if (!clan.has_value()) {
     return "Greška: kartica " + brojKartice + " ne postoji.";
@@ -69,4 +76,25 @@ std::string UpravljanjePosjetama::obradiKarticu(const std::string& brojKartice, 
     poruka = "Ulaz je dozvoljen. Dobro došli, " + clan->getIme() + "!";
   });
   return poruka;
+}
+
+void UpravljanjePosjetama::zatvoriNezatvorenePosjete(std::time_t sada, const std::filesystem::path& putanja) {
+  bool imaStarih = false;
+  for(const Posjeta& posjeta : ucitajPosjete(putanja)){
+    if(trebaZatvoriti(posjeta, sada)) imaStarih = true;
+  }
+
+  if (!imaStarih) {
+    return;
+  }
+
+  SkladisteFajlova::izmijeniRedove(putanja, [&](std::vector<std::string>& redovi) {
+    for (std::string& red : redovi) {
+      Posjeta posjeta = Posjeta::izReda(red);
+      if(trebaZatvoriti(posjeta, sada)) {
+        posjeta.evidentirajIzlazak(krajDana(posjeta.getVrijemeUlaska()));
+        red = posjeta.uRed();
+      }
+    }
+  });
 }

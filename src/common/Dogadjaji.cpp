@@ -1,6 +1,6 @@
 #include "Dogadjaji.h"
 #include "Vrijeme.h"
-
+#include "UpravljanjePosjetama.h"
 
 namespace dogadjaji {
   void obradiVremenskeDogadjaje() {
@@ -16,8 +16,8 @@ namespace dogadjaji {
   void obradiIstekPonuda(std::time_t /*t*/) {
     // Issue #16
   }
-  void zatvoriStarePosjete(std::time_t /*t*/) {
-    // Issue #13
+    void zatvoriStarePosjete(std::time_t t) {
+    UpravljanjePosjetama::zatvoriNezatvorenePosjete(t);
   }
 }
 
