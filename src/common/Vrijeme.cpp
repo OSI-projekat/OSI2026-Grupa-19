@@ -65,6 +65,10 @@ long long razlikaUSatima(std::time_t od, std::time_t doVremena) {
   return razlikaUMinutama(od, doVremena) / 60;
 }
 
+int satUDanu(std::time_t vrijeme) {
+  return uLokalnoVrijeme(vrijeme).tm_hour;
+}
+
 bool istiDan(std::time_t a, std::time_t b) {
   std::tm aVrijeme = uLokalnoVrijeme(a);
   std::tm bVrijeme = uLokalnoVrijeme(b);
