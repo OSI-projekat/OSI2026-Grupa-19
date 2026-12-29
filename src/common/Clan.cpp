@@ -1,5 +1,6 @@
 #include "Clan.h"
 #include "FormatPodatka.h"
+#include "Vrijeme.h"
 
 #include <iomanip>
 #include <sstream>
@@ -12,6 +13,54 @@ namespace
     {
         return statusAktivnosti == "aktivan" ||
                statusAktivnosti == "neaktivan";
+    }
+
+    bool jeValidanStatusZabrane(const std::string& statusZabrane)
+    {
+        return statusZabrane == "nema" ||
+               statusZabrane == "aktivna";
+    }
+
+    bool parsirajDatumIliVrijeme(const std::string& tekst, std::time_t& rezultat)
+    {
+        return vrijeme::parsirajVrijeme(tekst, rezultat) ||
+               vrijeme::parsirajDatum(tekst, rezultat);
+    }
+
+    std::string spojiDatumeNedolazaka(const std::vector<std::time_t>& datumi)
+    {
+        std::string rezultat;
+        for (std::size_t i = 0; i < datumi.size(); ++i)
+        {
+            if (i > 0)
+            {
+                rezultat += ",";
+            }
+            rezultat += vrijeme::formatirajVrijeme(datumi[i]);
+        }
+        return rezultat;
+    }
+
+    std::vector<std::time_t> razdvojiDatumeNedolazaka(const std::string& tekst)
+    {
+        std::vector<std::time_t> datumi;
+        if (tekst.empty())
+        {
+            return datumi;
+        }
+
+        std::istringstream tok(tekst);
+        std::string stavka;
+        while (std::getline(tok, stavka, ','))
+        {
+            std::time_t datum = 0;
+            if (!parsirajDatumIliVrijeme(stavka, datum))
+            {
+                throw std::invalid_argument("Neispravan format datuma nedolaska člana.");
+            }
+            datumi.push_back(datum);
+        }
+        return datumi;
     }
 
     int parsirajId(const std::string& tekst)
@@ -130,7 +179,10 @@ Clan::Clan()
       brojKartice(""),
       statusAktivnosti("aktivan"),
       brNeuspjesnihPokusaja(0),
-      vrijemeZakljucavanja(0)
+      vrijemeZakljucavanja(0),
+      datumiNedolazaka(),
+      statusZabrane("nema"),
+      datumIstekaZabrane(0)
 {
 }
 
@@ -143,7 +195,10 @@ Clan::Clan(int id,
            const std::string& brojKartice,
            const std::string& statusAktivnosti,
            std::size_t brNeuspjesnihPokusaja,
-           std::time_t vrijemeZakljucavanja)
+           std::time_t vrijemeZakljucavanja,
+           const std::vector<std::time_t>& datumiNedolazaka,
+           const std::string& statusZabrane,
+           std::time_t datumIstekaZabrane)
     : id(0),
       ime(ime),
       prezime(prezime),
@@ -153,10 +208,15 @@ Clan::Clan(int id,
       brojKartice(brojKartice),
       statusAktivnosti("aktivan"),
       brNeuspjesnihPokusaja(brNeuspjesnihPokusaja),
-      vrijemeZakljucavanja(vrijemeZakljucavanja)
+      vrijemeZakljucavanja(vrijemeZakljucavanja),
+      datumiNedolazaka(datumiNedolazaka),
+      statusZabrane("nema"),
+      datumIstekaZabrane(0)
 {
     this->setId(id);
     this->setStatusAktivnosti(statusAktivnosti);
+    this->setStatusZabrane(statusZabrane);
+    this->setDatumIstekaZabrane(datumIstekaZabrane);
 }
 
 int Clan::getId() const
@@ -207,6 +267,26 @@ std::size_t Clan::getBrNeuspjesnihPokusaja() const
 std::time_t Clan::getVrijemeZakljucavanja() const
 {
     return this->vrijemeZakljucavanja;
+}
+
+const std::vector<std::time_t>& Clan::getDatumiNedolazaka() const
+{
+    return this->datumiNedolazaka;
+}
+
+std::size_t Clan::getBrojPropustenihTreninga() const
+{
+    return this->datumiNedolazaka.size();
+}
+
+const std::string& Clan::getStatusZabrane() const
+{
+    return this->statusZabrane;
+}
+
+std::time_t Clan::getDatumIstekaZabrane() const
+{
+    return this->datumIstekaZabrane;
 }
 
 void Clan::setId(int noviId)
@@ -267,11 +347,38 @@ void Clan::setVrijemeZakljucavanja(std::time_t novoVrijeme)
     this->vrijemeZakljucavanja = novoVrijeme;
 }
 
+void Clan::setDatumiNedolazaka(const std::vector<std::time_t>& noviDatumiNedolazaka)
+{
+    this->datumiNedolazaka = noviDatumiNedolazaka;
+}
+
+void Clan::setStatusZabrane(const std::string& noviStatusZabrane)
+{
+    if (!jeValidanStatusZabrane(noviStatusZabrane))
+    {
+        throw std::invalid_argument("Neispravan status zabrane člana: " + noviStatusZabrane);
+    }
+    this->statusZabrane = noviStatusZabrane;
+}
+
+void Clan::setDatumIstekaZabrane(std::time_t noviDatumIstekaZabrane)
+{
+    if (noviDatumIstekaZabrane < 0)
+    {
+        throw std::invalid_argument("Datum isteka zabrane ne može biti negativan.");
+    }
+    this->datumIstekaZabrane = noviDatumIstekaZabrane;
+}
+
 std::string Clan::uRed() const
 {
     std::string vrijemeStr = (this->vrijemeZakljucavanja == 0)
         ? ""
         : formatirajVrijemeSaSekundama(this->vrijemeZakljucavanja);
+    std::string datumiNedolazakaStr = spojiDatumeNedolazaka(this->datumiNedolazaka);
+    std::string istekZabraneStr = (this->datumIstekaZabrane == 0)
+        ? ""
+        : vrijeme::formatirajVrijeme(this->datumIstekaZabrane);
 
     return FormatPodatka::spojiRed({
         std::to_string(this->id),
@@ -283,14 +390,17 @@ std::string Clan::uRed() const
         this->brojKartice,
         this->statusAktivnosti,
         std::to_string(this->brNeuspjesnihPokusaja),
-        vrijemeStr
+        vrijemeStr,
+        datumiNedolazakaStr,
+        this->statusZabrane,
+        istekZabraneStr
     });
 }
 
 Clan Clan::izReda(const std::string& linija)
 {
     std::vector<std::string> polja = FormatPodatka::razdvojiRed(linija);
-    if (polja.size() != 10)
+    if (polja.size() != 10 && polja.size() != 13)
     {
         throw std::invalid_argument("Neispravan format reda za člana.");
     }
@@ -307,6 +417,26 @@ Clan Clan::izReda(const std::string& linija)
         }
     }
 
+    std::vector<std::time_t> datumiNedolazaka;
+    std::string statusZabrane = "nema";
+    std::time_t datumIstekaZabrane = 0;
+
+    if (polja.size() == 13)
+    {
+        datumiNedolazaka = razdvojiDatumeNedolazaka(polja[10]);
+        if (!polja[11].empty())
+        {
+            statusZabrane = polja[11];
+        }
+        if (!polja[12].empty())
+        {
+            if (!parsirajDatumIliVrijeme(polja[12], datumIstekaZabrane))
+            {
+                throw std::invalid_argument("Neispravan format datuma isteka zabrane člana.");
+            }
+        }
+    }
+
     return Clan(
         ucitaniId,
         polja[1],
@@ -317,6 +447,9 @@ Clan Clan::izReda(const std::string& linija)
         polja[6],
         polja[7],
         brPokusaja,
-        vrijemeZakljucavanja
+        vrijemeZakljucavanja,
+        datumiNedolazaka,
+        statusZabrane,
+        datumIstekaZabrane
     );
 }
