@@ -20,6 +20,8 @@ void obradiVremenskeDogadjaje()
 void otkaziTreninge(std::time_t /*t*/)
 {
     // Issue #18
+    // provjeriti broj prijavljenih < min ILI UpravljanjeZamjenama::imaOtvorenZahtjevZaTrening(treningId);
+    // pri otkazivanju pozvati UpravljanjeZamjenama::oznaciZahtjevKaoIstekao(treningId).
 }
 void obradiIstekPonuda(std::time_t t)
 {

@@ -50,8 +50,10 @@ add_library(common STATIC
     src/common/Obavjestenje.cpp
     src/common/PrijavaGrupnog.cpp
     src/common/ListaCekanja.cpp
+    src/common/ZahtjevZamjene.cpp
     src/common/UpravljanjeGrupnimTreninzima.cpp
     src/common/UpravljanjePrijavamaGrupnih.cpp
+    src/common/UpravljanjeZamjenama.cpp
 )
 target_include_directories(common PUBLIC src/common)
 target_link_libraries(common PUBLIC Threads::Threads)
