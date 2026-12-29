@@ -267,141 +267,134 @@ namespace
         std::string tipTreninga;
         std::time_t pocetakTreninga = 0;
         unsigned int trajanjeMinuti = 0;
+        bool treningAzuriran = false;
         bool zahtjevAzuriran = false;
-        std::string greskaZahtjeva;
+        std::string greska;
 
-        SkladisteFajlova::izmijeniRedove(putanjaZahtjevi, [&](std::vector<std::string>& redovi)
+        try
         {
-            std::vector<GrupniTrening> najnovijiTreninzi = UpravljanjeGrupnimTreninzima::ucitajTreninge(putanjaTreninzi);
-            std::time_t sada = vrijeme::trenutnoVrijeme();
-
-            for (std::string& red : redovi)
+            SkladisteFajlova::izmijeniRedove(putanjaZahtjevi, [&](std::vector<std::string>& redoviZahtjeva)
             {
-                ZahtjevZamjene zahtjev = ZahtjevZamjene::izReda(red);
-                if (zahtjev.getId() != zahtjevId)
+                for (std::string& red : redoviZahtjeva)
                 {
-                    continue;
-                }
+                    ZahtjevZamjene zahtjev = ZahtjevZamjene::izReda(red);
+                    if (zahtjev.getId() != zahtjevId)
+                    {
+                        continue;
+                    }
 
-                if (zahtjev.getStatus() != "otvoren")
-                {
-                    greskaZahtjeva = "Greška: zahtjev za zamjenu više nije otvoren.";
+                    if (zahtjev.getStatus() != "otvoren")
+                    {
+                        greska = "Greška: zahtjev za zamjenu više nije otvoren.";
+                        return;
+                    }
+
+                    if (noviTrenerId == zahtjev.getOriginalniTrenerId())
+                    {
+                        greska = "Greška: trener ne može preuzeti sopstveni zahtjev za zamjenu.";
+                        return;
+                    }
+
+                    bool treningIzmijenjen = false;
+                    SkladisteFajlova::izmijeniRedove(putanjaTreninzi, [&](std::vector<std::string>& redoviTreninga)
+                    {
+                        std::vector<GrupniTrening> najnovijiTreninzi;
+                        najnovijiTreninzi.reserve(redoviTreninga.size());
+                        for (const std::string& redTreninga : redoviTreninga)
+                        {
+                            najnovijiTreninzi.push_back(GrupniTrening::izReda(redTreninga));
+                        }
+
+                        std::size_t indeksCiljnog = najnovijiTreninzi.size();
+                        for (std::size_t i = 0; i < najnovijiTreninzi.size(); ++i)
+                        {
+                            if (najnovijiTreninzi[i].getId() == zahtjev.getTreningId())
+                            {
+                                indeksCiljnog = i;
+                                break;
+                            }
+                        }
+
+                        if (indeksCiljnog == najnovijiTreninzi.size() ||
+                            najnovijiTreninzi[indeksCiljnog].getStatus() != "zakazan")
+                        {
+                            greska = "Greška: grupni trening za ovaj zahtjev više nije aktivan.";
+                            return;
+                        }
+
+                        const GrupniTrening& ciljni = najnovijiTreninzi[indeksCiljnog];
+                        std::time_t sada = vrijeme::trenutnoVrijeme();
+                        if (jeRokZaZamjenuProsao(ciljni.getDatumIVrijemePocetka(), sada))
+                        {
+                            greska = "Greška: rok za zamjenu trenera je istekao (do početka treninga je ostalo 3 sata ili manje).";
+                            return;
+                        }
+
+                        if (!jeTrenerSlobodanZaTrening(noviTrenerId, ciljni, najnovijiTreninzi, sviZaposleni, sviNalozi))
+                        {
+                            greska = "Greška: izabrani trener nije slobodan ili nema odgovarajuću specijalizaciju za ovaj termin.";
+                            return;
+                        }
+
+                        treningId = ciljni.getId();
+                        originalniTrenerId = zahtjev.getOriginalniTrenerId();
+                        tipTreninga = ciljni.getTipTreninga();
+                        pocetakTreninga = ciljni.getDatumIVrijemePocetka();
+                        trajanjeMinuti = ciljni.getTrajanjeMinuti();
+
+                        najnovijiTreninzi[indeksCiljnog].setKorisnickoImeTrenera(noviTrenerId);
+                        redoviTreninga[indeksCiljnog] = najnovijiTreninzi[indeksCiljnog].uRed();
+                        treningIzmijenjen = true;
+                    });
+
+                    if (!treningIzmijenjen)
+                    {
+                        return;
+                    }
+
+                    treningAzuriran = true;
+                    zahtjev.setNoviTrenerId(noviTrenerId);
+                    zahtjev.setStatus("prihvacen");
+                    red = zahtjev.uRed();
+                    zahtjevAzuriran = true;
                     return;
                 }
 
-                const GrupniTrening* trening = pronadjiTreningPoId(najnovijiTreninzi, zahtjev.getTreningId());
-                if (trening == nullptr || trening->getStatus() != "zakazan")
+                greska = "Greška: zahtjev za zamjenu sa zadatim ID-om nije pronađen.";
+            });
+        }
+        catch (...)
+        {
+            // Vracanje prvobitnog trenera ako upis fajla zahtjeva nije uspio
+            if (treningAzuriran)
+            {
+                try
                 {
-                    greskaZahtjeva = "Greška: grupni trening za ovaj zahtjev više nije aktivan.";
-                    return;
+                    SkladisteFajlova::izmijeniRedove(putanjaTreninzi, [&](std::vector<std::string>& redoviTreninga)
+                    {
+                        for (std::string& redTreninga : redoviTreninga)
+                        {
+                            GrupniTrening trening = GrupniTrening::izReda(redTreninga);
+                            if (trening.getId() == treningId &&
+                                trening.getKorisnickoImeTrenera() == noviTrenerId)
+                            {
+                                trening.setKorisnickoImeTrenera(originalniTrenerId);
+                                redTreninga = trening.uRed();
+                                return;
+                            }
+                        }
+                    });
                 }
-
-                if (jeRokZaZamjenuProsao(trening->getDatumIVrijemePocetka(), sada))
+                catch (...)
                 {
-                    greskaZahtjeva = "Greška: rok za zamjenu trenera je istekao (do početka treninga je ostalo 3 sata ili manje).";
-                    return;
                 }
-
-                if (noviTrenerId == zahtjev.getOriginalniTrenerId())
-                {
-                    greskaZahtjeva = "Greška: trener ne može preuzeti sopstveni zahtjev za zamjenu.";
-                    return;
-                }
-
-                if (!jeTrenerSlobodanZaTrening(noviTrenerId, *trening, najnovijiTreninzi, sviZaposleni, sviNalozi))
-                {
-                    greskaZahtjeva = "Greška: izabrani trener nije slobodan ili nema odgovarajuću specijalizaciju za ovaj termin.";
-                    return;
-                }
-
-                treningId = trening->getId();
-                originalniTrenerId = zahtjev.getOriginalniTrenerId();
-                tipTreninga = trening->getTipTreninga();
-                pocetakTreninga = trening->getDatumIVrijemePocetka();
-                trajanjeMinuti = trening->getTrajanjeMinuti();
-
-                zahtjev.setNoviTrenerId(noviTrenerId);
-                zahtjev.setStatus("prihvacen");
-                red = zahtjev.uRed();
-                zahtjevAzuriran = true;
-                return;
             }
-
-            greskaZahtjeva = "Greška: zahtjev za zamjenu sa zadatim ID-om nije pronađen.";
-        });
+            throw;
+        }
 
         if (!zahtjevAzuriran)
         {
-            poruka = greskaZahtjeva;
-            return false;
-        }
-
-        bool treningAzuriran = false;
-        std::string greskaTreninga;
-
-        SkladisteFajlova::izmijeniRedove(putanjaTreninzi, [&](std::vector<std::string>& redovi)
-        {
-            std::vector<GrupniTrening> najnovijiTreninzi;
-            najnovijiTreninzi.reserve(redovi.size());
-            for (const std::string& red : redovi)
-            {
-                najnovijiTreninzi.push_back(GrupniTrening::izReda(red));
-            }
-
-            std::size_t indeksCiljnog = najnovijiTreninzi.size();
-            for (std::size_t i = 0; i < najnovijiTreninzi.size(); ++i)
-            {
-                if (najnovijiTreninzi[i].getId() == treningId)
-                {
-                    indeksCiljnog = i;
-                    break;
-                }
-            }
-
-            if (indeksCiljnog == najnovijiTreninzi.size() ||
-                najnovijiTreninzi[indeksCiljnog].getStatus() != "zakazan")
-            {
-                greskaTreninga = "Greška: grupni trening je u međuvremenu otkazan ili uklonjen.";
-                return;
-            }
-
-            const GrupniTrening& ciljni = najnovijiTreninzi[indeksCiljnog];
-            if (imaPreklapanjeSaGrupnimTreningom(noviTrenerId, ciljni, najnovijiTreninzi) ||
-                UpravljanjeGrupnimTreninzima::imaPreklapanjeSaPersonalnimTreningom(
-                    noviTrenerId,
-                    ciljni.getDatumIVrijemePocetka(),
-                    ciljni.getTrajanjeMinuti()))
-            {
-                greskaTreninga = "Greška: u međuvremenu je došlo do preklapanja termina izabranog trenera.";
-                return;
-            }
-
-            najnovijiTreninzi[indeksCiljnog].setKorisnickoImeTrenera(noviTrenerId);
-            redovi[indeksCiljnog] = najnovijiTreninzi[indeksCiljnog].uRed();
-            treningAzuriran = true;
-        });
-
-        if (!treningAzuriran)
-        {
-            // Vracanje statusa zahtjeva na otvoren ako dodjela treninga nije uspjela
-            SkladisteFajlova::izmijeniRedove(putanjaZahtjevi, [&](std::vector<std::string>& redovi)
-            {
-                for (std::string& red : redovi)
-                {
-                    ZahtjevZamjene zahtjev = ZahtjevZamjene::izReda(red);
-                    if (zahtjev.getId() == zahtjevId &&
-                        zahtjev.getStatus() == "prihvacen" &&
-                        zahtjev.getNoviTrenerId() == noviTrenerId)
-                    {
-                        zahtjev.setStatus("otvoren");
-                        zahtjev.setNoviTrenerId("");
-                        red = zahtjev.uRed();
-                        return;
-                    }
-                }
-            });
-
-            poruka = greskaTreninga;
+            poruka = greska;
             return false;
         }
 
