@@ -5,6 +5,7 @@
 #include "PrijavaGrupnog.h"
 #include "SkladisteFajlova.h"
 #include "Unos.h"
+#include "UpravljanjeDostupnoscu.h"
 #include "UpravljanjeZaposlenima.h"
 #include "Vrijeme.h"
 
@@ -132,11 +133,9 @@ bool UpravljanjeGrupnimTreninzima::imaPreklapanjeSaPersonalnimTreningom(
     std::time_t datumIVrijemePocetka,
     unsigned int trajanjeMinuti)
 {
-    // U M4 popuniti provjerom stvarnih personalnih treninga ovog trenera
-    (void)korisnickoImeTrenera;
-    (void)datumIVrijemePocetka;
-    (void)trajanjeMinuti;
-    return false;
+    std::time_t kraj = datumIVrijemePocetka + static_cast<std::time_t>(trajanjeMinuti) * 60;
+    return UpravljanjeDostupnoscu::imaPreklapanjeSaZauzetimTerminom(
+        korisnickoImeTrenera, datumIVrijemePocetka, kraj);
 }
 
 std::vector<std::string> UpravljanjeGrupnimTreninzima::getPrijavljeneClanove(int treningId)
