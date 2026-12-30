@@ -1,8 +1,12 @@
 #include "Konfiguracija.h"
 #include "Dogadjaji.h"
+#include "PregledObavjestenja.h"
 #include "Unos.h"
+#include "UpravljanjeClanarinama.h"
+#include "UpravljanjeClanovima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjePrijavamaGrupnih.h"
+#include "Vrijeme.h"
 
 #include <iostream>
 #include <optional>
@@ -10,6 +14,18 @@
 
 namespace
 {
+    int nadjiClanId(const std::string& korisnickoIme)
+    {
+        for (const Clan& clan : UpravljanjeClanovima::ucitajClanove())
+        {
+            if (clan.getKorisnickoIme() == korisnickoIme)
+            {
+                return clan.getId();
+            }
+        }
+        return 0;
+    }
+
     void prikaziMeniClana(const KorisnickiNalog& nalog)
     {
         if (nalog.getUloga() != "clan")
@@ -20,8 +36,19 @@ namespace
             return;
         }
 
+        int clanId = nadjiClanId(nalog.getKorisnickoIme());
+        if (clanId == 0)
+        {
+            std::cout << "Greška: podaci člana nisu pronađeni u evidenciji.\n";
+            unos::pauziraj();
+            unos::ocistiEkran();
+            return;
+        }
+
         while (true)
         {
+            std::cout << "\nČlanarina: "
+                      << UpravljanjeClanarinama::opisStatusa(clanId, vrijeme::trenutnoVrijeme()) << "\n";
             int izbor = unos::prikaziMeni(
                 "Glavni meni - Član (" + nalog.getKorisnickoIme() + ")",
                 {
@@ -42,6 +69,10 @@ namespace
             {
                 UpravljanjePrijavamaGrupnih::prikaziMeniClana(nalog);
             }
+            else if (izbor == 4)
+            {
+                PregledObavjestenja::prikazi(std::to_string(clanId), "clan");
+            }
             else
             {
                 std::cout << "Ova opcija još nije dostupna.\n";
@@ -51,7 +82,6 @@ namespace
         }
     }
 }
-
 int main()
 {
     unos::podesiKonzolu();

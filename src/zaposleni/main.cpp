@@ -1,6 +1,7 @@
 #include "Dogadjaji.h"
 #include "Konfiguracija.h"
 #include "Unos.h"
+#include "PregledObavjestenja.h"
 #include "UpravljanjeClanovima.h"
 #include "UpravljanjeDostupnoscu.h"
 #include "UpravljanjeGrupnimTreninzima.h"
@@ -116,6 +117,10 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         else if (izbor == 4)
         {
             UpravljanjeDostupnoscu::prikaziMeniTrenera(nalog);
+        }
+        else if (izbor == 7)
+        {
+            PregledObavjestenja::prikazi(nalog.getKorisnickoIme(), "trener");
         }
         else
         {

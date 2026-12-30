@@ -104,3 +104,31 @@ void UpravljanjeClanarinama::osvjeziClanarine(std::time_t sada, const std::files
     osvjeziRedove(najnoviji, sada);
   });
 }
+
+
+std::string UpravljanjeClanarinama::opisStatusa(int clanId, std::time_t sada, const std::filesystem::path& putanja) {
+  std::string opis = "nemate članarinu";
+  for (const std::string& red : SkladisteFajlova::procitajRedove(putanja)) {
+    Clanarina clanarina = Clanarina::izReda(red);
+    if (clanarina.getClanId() != clanId || clanarina.getTip() == "personalni" || clanarina.getStatus() == "ceka") continue;
+
+    if (clanarina.getStatus() == "zamrznuta") {
+      return "zamrznuta, ponovo važi od " + vrijeme::formatirajDatum(clanarina.getKrajZamrzavanja());
+    }
+
+    if (clanarina.getStatus() == "aktivan" && clanarina.getDatumPocetka() > sada) {
+      opis = "počinje " + vrijeme::formatirajDatum(clanarina.getDatumPocetka());
+      continue;
+    }
+
+    bool naDane = clanarina.getTip() == "trajanje";
+    if (clanarina.getStatus() == "aktivan" && !jeZavrsena(clanarina, sada)) {
+      if (naDane) return "aktivna, važi do " + vrijeme::formatirajDatum(clanarina.getDatumIsteka());
+      return "aktivna, preostalo dolazaka: " + std::to_string(clanarina.getPreostaloDolasaka());
+    }
+
+    if (naDane) opis = "istekla " + vrijeme::formatirajDatum(clanarina.getDatumIsteka());
+    else opis = "istekla, iskoristili ste sve dolaske";
+  }
+  return opis;
+}
