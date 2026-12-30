@@ -8,6 +8,7 @@
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjeNapretkom.h"
 #include "UpravljanjePaketima.h"
+#include "UpravljanjePersonalnim.h"
 #include "UpravljanjePrisustvom.h"
 #include "UpravljanjeUplatama.h"
 #include "UpravljanjeZamjenama.h"
@@ -119,13 +120,17 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         {
             UpravljanjeDostupnoscu::prikaziMeniTrenera(nalog);
         }
-        else if (izbor == 7)
+        else if (izbor == 5)
         {
-            PregledObavjestenja::prikazi(nalog.getKorisnickoIme(), "trener");
+            UpravljanjePersonalnim::prikaziMeniTrenera(nalog);
         }
         else if (izbor == 6)
         {
             UpravljanjeNapretkom::prikaziMeniTrenera(nalog);
+        }
+        else if (izbor == 7)
+        {
+            PregledObavjestenja::prikazi(nalog.getKorisnickoIme(), "trener");
         }
         else
         {

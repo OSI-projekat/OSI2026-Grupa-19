@@ -6,6 +6,7 @@
 #include "UpravljanjeClanovima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjeNapretkom.h"
+#include "UpravljanjePersonalnim.h"
 #include "UpravljanjePrijavamaGrupnih.h"
 #include "Vrijeme.h"
 
@@ -71,13 +72,17 @@ namespace
             {
                 UpravljanjePrijavamaGrupnih::prikaziMeniClana(nalog);
             }
-            else if (izbor == 4)
+            else if (izbor == 2)
             {
-                PregledObavjestenja::prikazi(std::to_string(clanId), "clan");
+                UpravljanjePersonalnim::prikaziMeniClana(nalog);
             }
             else if (izbor == 3)
             {
                 UpravljanjeNapretkom::prikaziPregledClana(nalog);
+            }
+            else if (izbor == 4)
+            {
+                PregledObavjestenja::prikazi(std::to_string(clanId), "clan");
             }
             else
             {
