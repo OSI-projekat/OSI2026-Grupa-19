@@ -1258,7 +1258,6 @@ int UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(
         std::string opisTermina;
     };
 
-<<<<<<< HEAD
     struct OdbijeniZapis
     {
         int clanId;
@@ -1279,27 +1278,16 @@ int UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(
         }
         return "termin ID " + std::to_string(terminId);
     };
-
-=======
-    std::vector<OtkazaniZapis> otkazani;
-    std::set<int> terminiZaUklanjanje;
-
->>>>>>> 1dee4be4c74de3f8cc230f04e27d64845ec2ca82
     SkladisteFajlova::izmijeniRedove(putanjaZahtjevi, [&](std::vector<std::string>& redovi)
     {
         for (std::string& red : redovi)
         {
             ZahtjevPersonalnog z = ZahtjevPersonalnog::izReda(red);
-<<<<<<< HEAD
             if (z.getTrenerId() != trenerId)
-=======
-            if (z.getTrenerId() != trenerId || z.getStatus() != "potvrdjen")
->>>>>>> 1dee4be4c74de3f8cc230f04e27d64845ec2ca82
             {
                 continue;
             }
 
-<<<<<<< HEAD
             if (z.getStatus() == "potvrdjen")
             {
                 auto itTermin = mapaTermina.find(z.getTerminId());
@@ -1357,40 +1345,6 @@ int UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(
             }
         }
     });
-=======
-            auto itTermin = mapaTermina.find(z.getTerminId());
-            if (itTermin == mapaTermina.end() || itTermin->second.getVrijemePocetka() <= sada)
-            {
-                continue;
-            }
-
-            z.setStatus("otkazan");
-            red = z.uRed();
-            terminiZaUklanjanje.insert(z.getTerminId());
-            otkazani.push_back({
-                z.getClanId(),
-                z.getTerminId(),
-                formatirajTerminTekst(itTermin->second)
-            });
-        }
-    });
-
-    if (!terminiZaUklanjanje.empty())
-    {
-        SkladisteFajlova::izmijeniRedove(putanjaTermini, [&](std::vector<std::string>& redovi)
-        {
-            for (std::string& red : redovi)
-            {
-                TerminDostupnosti termin = TerminDostupnosti::izReda(red);
-                if (terminiZaUklanjanje.find(termin.getId()) != terminiZaUklanjanje.end())
-                {
-                    termin.setStatus("uklonjen");
-                    red = termin.uRed();
-                }
-            }
-        });
-    }
->>>>>>> 1dee4be4c74de3f8cc230f04e27d64845ec2ca82
 
     for (const OtkazaniZapis& zapis : otkazani)
     {
@@ -1405,7 +1359,6 @@ int UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(
             putanjaObavjestenja);
     }
 
-<<<<<<< HEAD
     for (const OdbijeniZapis& zapis : odbijeni)
     {
         Obavjestenje::posaljiObavjestenje(
@@ -1417,9 +1370,6 @@ int UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(
             sada,
             putanjaObavjestenja);
     }
-
-=======
->>>>>>> 1dee4be4c74de3f8cc230f04e27d64845ec2ca82
     return static_cast<int>(otkazani.size());
 }
 
