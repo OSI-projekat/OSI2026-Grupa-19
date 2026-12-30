@@ -64,6 +64,7 @@ add_library(common STATIC
     src/common/PregledObavjestenja.cpp
     src/common/ZapisNapretka.cpp
     src/common/UpravljanjeNapretkom.cpp
+    src/common/UpravljanjeIzvjestajima.cpp
 )
 target_include_directories(common PUBLIC src/common)
 target_link_libraries(common PUBLIC Threads::Threads)
