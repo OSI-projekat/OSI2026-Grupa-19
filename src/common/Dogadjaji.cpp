@@ -1,4 +1,5 @@
 #include "Dogadjaji.h"
+#include "OtkazivanjeTreninga.h"
 #include "UpravljanjeClanarinama.h"
 #include "UpravljanjePosjetama.h"
 #include "UpravljanjePrijavamaGrupnih.h"
@@ -19,11 +20,9 @@ void obradiVremenskeDogadjaje()
     UpravljanjePrisustvom::azurirajNedolaskeIZabrane(sada);
 }
 
-void otkaziTreninge(std::time_t /*t*/)
+void otkaziTreninge(std::time_t t)
 {
-    // Issue #18
-    // provjeriti broj prijavljenih < min ILI UpravljanjeZamjenama::imaOtvorenZahtjevZaTrening(treningId);
-    // pri otkazivanju pozvati UpravljanjeZamjenama::oznaciZahtjevKaoIstekao(treningId).
+    OtkazivanjeTreninga::provjeriOtkazivanjeTreninga(t);
 }
 void obradiIstekPonuda(std::time_t t)
 {

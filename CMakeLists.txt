@@ -56,6 +56,7 @@ add_library(common STATIC
     src/common/UpravljanjePrijavamaGrupnih.cpp
     src/common/UpravljanjePrisustvom.cpp
     src/common/UpravljanjeZamjenama.cpp
+    src/common/OtkazivanjeTreninga.cpp
 )
 target_include_directories(common PUBLIC src/common)
 target_link_libraries(common PUBLIC Threads::Threads)
