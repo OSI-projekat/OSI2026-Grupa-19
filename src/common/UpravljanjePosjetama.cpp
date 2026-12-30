@@ -4,6 +4,7 @@
 #include "Vrijeme.h"
 #include <optional>
 #include "UpravljanjeClanarinama.h"
+#include "UpravljanjePersonalnim.h"
 
 namespace {
   // std::optional - clan ili nista
@@ -107,7 +108,6 @@ void UpravljanjePosjetama::zatvoriNezatvorenePosjete(std::time_t sada, const std
     }
   });
 }
-bool UpravljanjePosjetama::imaPersonalniTreningDanas(int /*clanId*/, std::time_t /*sada*/) {
-  // Issue #21
-  return false;
+bool UpravljanjePosjetama::imaPersonalniTreningDanas(int clanId, std::time_t sada) {
+  return UpravljanjePersonalnim::imaPotvrdjenTreningDanas(clanId, sada);
 }

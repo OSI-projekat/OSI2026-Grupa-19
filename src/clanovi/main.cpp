@@ -2,6 +2,7 @@
 #include "Dogadjaji.h"
 #include "Unos.h"
 #include "UpravljanjeNalozima.h"
+#include "UpravljanjePersonalnim.h"
 #include "UpravljanjePrijavamaGrupnih.h"
 
 #include <iostream>
@@ -41,6 +42,10 @@ namespace
             if (izbor == 1)
             {
                 UpravljanjePrijavamaGrupnih::prikaziMeniClana(nalog);
+            }
+            else if (izbor == 2)
+            {
+                UpravljanjePersonalnim::prikaziMeniClana(nalog);
             }
             else
             {

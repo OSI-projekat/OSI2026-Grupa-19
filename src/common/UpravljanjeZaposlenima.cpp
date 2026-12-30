@@ -4,6 +4,7 @@
 #include "SkladisteFajlova.h"
 #include "Unos.h"
 #include "UpravljanjeNalozima.h"
+#include "UpravljanjePersonalnim.h"
 #include "UpravljanjeZamjenama.h"
 
 #include <iostream>
@@ -885,7 +886,13 @@ void UpravljanjeZaposlenima::obradiDeaktivacijuTrenera(const std::string& korisn
                   << brojOtvorenihZahtjeva << ".\n";
     }
 
-    // TODO (#21): Obraditi buduće personalne termine nakon deaktivacije trenera.
+    int brojOtkazanihPersonalnih =
+        UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(korisnickoImeTrenera);
+    if (brojOtkazanihPersonalnih > 0)
+    {
+        std::cout << "Automatski otkazano budućih personalnih treninga: "
+                  << brojOtkazanihPersonalnih << ".\n";
+    }
 }
 
 void UpravljanjeZaposlenima::prikaziMeniUpravljanjaNalozima(

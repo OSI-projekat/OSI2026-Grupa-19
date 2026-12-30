@@ -5,6 +5,7 @@
 #include "SkladisteFajlova.h"
 #include "Unos.h"
 #include "UpravljanjeGrupnimTreninzima.h"
+#include "UpravljanjePersonalnim.h"
 #include "Vrijeme.h"
 
 #include <algorithm>
@@ -240,14 +241,8 @@ std::size_t UpravljanjeDostupnoscu::odbijZahtjeveNaCekanjuZaTermin(
     const std::filesystem::path& putanjaZahtjevi,
     const std::filesystem::path& putanjaObavjestenja)
 {
-    // TODO (Issue #21): Učitati sve zahtjeve za personalni trening na čekanju za terminId iz putanjaZahtjevi,
-    // označiti ih kao odbijene i poslati obavještenje svakom članu preko Obavjestenje::posaljiObavjestenje.
-    (void)terminId;
-    (void)porukaObavjestenja;
-    (void)sada;
-    (void)putanjaZahtjevi;
-    (void)putanjaObavjestenja;
-    return 0;
+    return UpravljanjePersonalnim::odbijZahtjeveZaTermin(
+        terminId, porukaObavjestenja, sada, putanjaZahtjevi, putanjaObavjestenja);
 }
 
 bool UpravljanjeDostupnoscu::dodajSlobodanTermin(
