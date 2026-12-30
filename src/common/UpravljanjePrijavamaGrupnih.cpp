@@ -5,6 +5,7 @@
 #include "FormatPodatka.h"
 #include "Konfiguracija.h"
 #include "Obavjestenje.h"
+#include "OtkazivanjeTreninga.h"
 #include "SkladisteFajlova.h"
 #include "Unos.h"
 #include "UpravljanjeClanovima.h"
@@ -1326,8 +1327,8 @@ void UpravljanjePrijavamaGrupnih::prikaziMeniClana(
         int izbor = unos::prikaziMeni(
             "Grupni treninzi",
             {
-                "Pregled sedmičnog rasporeda i prijava na trening",
-                "Moji prijavljeni treninzi i lista čekanja"
+                "Pregled sedmičnog rasporeda i prijava na trening", "Moji prijavljeni treninzi i lista čekanja",
+                "Otkazani treninzi"
             },
             "Povratak");
 
@@ -1599,6 +1600,11 @@ void UpravljanjePrijavamaGrupnih::prikaziMeniClana(
                 unos::ocistiEkran();
             }
             continue;
+        }
+
+        else if (izbor == 3)
+        {
+            OtkazivanjeTreninga::prikaziOtkazane(clan->getId());
         }
 
         unos::pauziraj();
