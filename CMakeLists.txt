@@ -53,10 +53,12 @@ add_library(common STATIC
     src/common/ListaCekanja.cpp
     src/common/ZahtjevZamjene.cpp
     src/common/TerminDostupnosti.cpp
+    src/common/ZahtjevPersonalnog.cpp
     src/common/UpravljanjeGrupnimTreninzima.cpp
     src/common/UpravljanjePrijavamaGrupnih.cpp
     src/common/UpravljanjePrisustvom.cpp
     src/common/UpravljanjeDostupnoscu.cpp
+    src/common/UpravljanjePersonalnim.cpp
     src/common/UpravljanjeZamjenama.cpp
     src/common/OtkazivanjeTreninga.cpp
     src/common/PregledObavjestenja.cpp

@@ -6,6 +6,7 @@
 #include "UpravljanjeClanovima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjeNapretkom.h"
+#include "UpravljanjePersonalnim.h"
 #include "UpravljanjePrijavamaGrupnih.h"
 #include "Vrijeme.h"
 
@@ -78,6 +79,10 @@ namespace
             else if (izbor == 3)
             {
                 UpravljanjeNapretkom::prikaziPregledClana(nalog);
+            }
+            else if (izbor == 2)
+            {
+                UpravljanjePersonalnim::prikaziMeniClana(nalog);
             }
             else
             {

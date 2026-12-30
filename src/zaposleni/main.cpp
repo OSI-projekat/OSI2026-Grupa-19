@@ -8,6 +8,7 @@
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjeNapretkom.h"
 #include "UpravljanjePaketima.h"
+#include "UpravljanjePersonalnim.h"
 #include "UpravljanjePrisustvom.h"
 #include "UpravljanjeUplatama.h"
 #include "UpravljanjeZamjenama.h"
@@ -126,6 +127,10 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         else if (izbor == 6)
         {
             UpravljanjeNapretkom::prikaziMeniTrenera(nalog);
+        }
+        else if (izbor == 5)
+        {
+            UpravljanjePersonalnim::prikaziMeniTrenera(nalog);
         }
         else
         {
