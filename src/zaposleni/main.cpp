@@ -5,6 +5,7 @@
 #include "UpravljanjeGrupnimTreninzima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjePaketima.h"
+#include "UpravljanjePrisustvom.h"
 #include "UpravljanjeUplatama.h"
 #include "UpravljanjeZamjenama.h"
 #include <iostream>
@@ -102,6 +103,10 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         if (izbor == 1)
         {
             UpravljanjeGrupnimTreninzima::prikaziMeniTrenera(nalog);
+        }
+        else if (izbor == 2)
+        {
+            UpravljanjePrisustvom::prikaziMeniTrenera(nalog);
         }
         else if (izbor == 3)
         {

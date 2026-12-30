@@ -2,6 +2,7 @@
 #include "UpravljanjeClanarinama.h"
 #include "UpravljanjePosjetama.h"
 #include "UpravljanjePrijavamaGrupnih.h"
+#include "UpravljanjePrisustvom.h"
 #include "Vrijeme.h"
 #include "ZamrzavanjeClanarine.h"
 
@@ -15,6 +16,7 @@ void obradiVremenskeDogadjaje()
     zatvoriStarePosjete(sada);
     ZamrzavanjeClanarine::azuriraj(sada);
     UpravljanjeClanarinama::osvjeziClanarine(sada);
+    UpravljanjePrisustvom::azurirajNedolaskeIZabrane(sada);
 }
 
 void otkaziTreninge(std::time_t /*t*/)
