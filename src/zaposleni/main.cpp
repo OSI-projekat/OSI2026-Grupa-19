@@ -5,6 +5,7 @@
 #include "UpravljanjeClanovima.h"
 #include "UpravljanjeDostupnoscu.h"
 #include "UpravljanjeGrupnimTreninzima.h"
+#include "UpravljanjeIzvjestajima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjeNapretkom.h"
 #include "UpravljanjePaketima.h"
@@ -179,6 +180,10 @@ void prikaziMeniUprave(KorisnickiNalog &nalog)
         else if (izbor == 2)
         {
             UpravljanjeZamjenama::prikaziMeniUprave();
+        }
+        else if (izbor == 3)
+        {
+            UpravljanjeIzvjestajima::prikaziMeniUprave();
         }
         else if (izbor == 4)
         {
