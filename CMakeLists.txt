@@ -59,6 +59,7 @@ add_library(common STATIC
     src/common/UpravljanjeDostupnoscu.cpp
     src/common/UpravljanjeZamjenama.cpp
     src/common/OtkazivanjeTreninga.cpp
+    src/common/PregledObavjestenja.cpp
     src/common/ZapisNapretka.cpp
     src/common/UpravljanjeNapretkom.cpp
 )
