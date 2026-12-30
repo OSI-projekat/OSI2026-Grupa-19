@@ -1258,51 +1258,94 @@ int UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(
         std::string opisTermina;
     };
 
+    struct OdbijeniZapis
+    {
+        int clanId;
+        int zahtjevId;
+        std::string opisTermina;
+    };
+
     std::vector<OtkazaniZapis> otkazani;
+    std::vector<OdbijeniZapis> odbijeni;
     std::set<int> terminiZaUklanjanje;
+
+    auto opisTerminaZaId = [&](int terminId) -> std::string
+    {
+        auto itTermin = mapaTermina.find(terminId);
+        if (itTermin != mapaTermina.end())
+        {
+            return formatirajTerminTekst(itTermin->second);
+        }
+        return "termin ID " + std::to_string(terminId);
+    };
 
     SkladisteFajlova::izmijeniRedove(putanjaZahtjevi, [&](std::vector<std::string>& redovi)
     {
         for (std::string& red : redovi)
         {
             ZahtjevPersonalnog z = ZahtjevPersonalnog::izReda(red);
-            if (z.getTrenerId() != trenerId || z.getStatus() != "potvrdjen")
+            if (z.getTrenerId() != trenerId)
             {
                 continue;
             }
 
-            auto itTermin = mapaTermina.find(z.getTerminId());
-            if (itTermin == mapaTermina.end() || itTermin->second.getVrijemePocetka() <= sada)
+            if (z.getStatus() == "potvrdjen")
             {
-                continue;
-            }
+                auto itTermin = mapaTermina.find(z.getTerminId());
+                if (itTermin == mapaTermina.end() || itTermin->second.getVrijemePocetka() <= sada)
+                {
+                    continue;
+                }
 
-            z.setStatus("otkazan");
-            red = z.uRed();
-            terminiZaUklanjanje.insert(z.getTerminId());
-            otkazani.push_back({
-                z.getClanId(),
-                z.getTerminId(),
-                formatirajTerminTekst(itTermin->second)
-            });
+                z.setStatus("otkazan");
+                red = z.uRed();
+                terminiZaUklanjanje.insert(z.getTerminId());
+                otkazani.push_back({
+                    z.getClanId(),
+                    z.getTerminId(),
+                    formatirajTerminTekst(itTermin->second)
+                });
+            }
+            else if (z.getStatus() == "na_cekanju" || z.getStatus() == "predlozen_novi")
+            {
+                int referentniTerminId = (z.getStatus() == "predlozen_novi" && z.getPredlozeniTerminId() > 0)
+                    ? z.getPredlozeniTerminId()
+                    : z.getTerminId();
+
+                z.setStatus("odbijen");
+                z.setPorukaTrenera("Trener je deaktiviran.");
+                red = z.uRed();
+                odbijeni.push_back({
+                    z.getClanId(),
+                    z.getId(),
+                    opisTerminaZaId(referentniTerminId)
+                });
+            }
         }
     });
 
-    if (!terminiZaUklanjanje.empty())
+    SkladisteFajlova::izmijeniRedove(putanjaTermini, [&](std::vector<std::string>& redovi)
     {
-        SkladisteFajlova::izmijeniRedove(putanjaTermini, [&](std::vector<std::string>& redovi)
+        for (std::string& red : redovi)
         {
-            for (std::string& red : redovi)
+            TerminDostupnosti termin = TerminDostupnosti::izReda(red);
+            if (termin.getTrenerId() != trenerId)
             {
-                TerminDostupnosti termin = TerminDostupnosti::izReda(red);
-                if (terminiZaUklanjanje.find(termin.getId()) != terminiZaUklanjanje.end())
-                {
-                    termin.setStatus("uklonjen");
-                    red = termin.uRed();
-                }
+                continue;
             }
-        });
-    }
+
+            bool trebaUklonitiPotvrdjeni =
+                terminiZaUklanjanje.find(termin.getId()) != terminiZaUklanjanje.end();
+            bool trebaUklonitiSlobodni =
+                termin.getStatus() == "slobodan" && termin.getVrijemePocetka() > sada;
+
+            if (trebaUklonitiPotvrdjeni || trebaUklonitiSlobodni)
+            {
+                termin.setStatus("uklonjen");
+                red = termin.uRed();
+            }
+        }
+    });
 
     for (const OtkazaniZapis& zapis : otkazani)
     {
@@ -1313,6 +1356,18 @@ int UpravljanjePersonalnim::otkaziBuduceTreningeDeaktiviranogTrenera(
             "Vaš potvrđeni personalni trening kod trenera " + trenerId + " (" +
                 zapis.opisTermina + ") je otkazan jer je trener deaktiviran. "
                 "Jedan termin je vraćen u vaš paket.",
+            sada,
+            putanjaObavjestenja);
+    }
+
+    for (const OdbijeniZapis& zapis : odbijeni)
+    {
+        Obavjestenje::posaljiObavjestenje(
+            std::to_string(zapis.clanId),
+            "clan",
+            "Vaš zahtjev #" + std::to_string(zapis.zahtjevId) +
+                " za personalni trening kod trenera " + trenerId + " (" +
+                zapis.opisTermina + ") je odbijen jer je trener deaktiviran.",
             sada,
             putanjaObavjestenja);
     }
