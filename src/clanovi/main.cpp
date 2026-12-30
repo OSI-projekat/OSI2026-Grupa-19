@@ -5,6 +5,7 @@
 #include "UpravljanjeClanarinama.h"
 #include "UpravljanjeClanovima.h"
 #include "UpravljanjeNalozima.h"
+#include "UpravljanjeNapretkom.h"
 #include "UpravljanjePrijavamaGrupnih.h"
 #include "Vrijeme.h"
 
@@ -47,6 +48,7 @@ namespace
 
         while (true)
         {
+            dogadjaji::obradiVremenskeDogadjaje();
             std::cout << "\nČlanarina: "
                       << UpravljanjeClanarinama::opisStatusa(clanId, vrijeme::trenutnoVrijeme()) << "\n";
             int izbor = unos::prikaziMeni(
@@ -72,6 +74,10 @@ namespace
             else if (izbor == 4)
             {
                 PregledObavjestenja::prikazi(std::to_string(clanId), "clan");
+            }
+            else if (izbor == 3)
+            {
+                UpravljanjeNapretkom::prikaziPregledClana(nalog);
             }
             else
             {
