@@ -72,17 +72,17 @@ namespace
             {
                 UpravljanjePrijavamaGrupnih::prikaziMeniClana(nalog);
             }
-            else if (izbor == 4)
+            else if (izbor == 2)
             {
-                PregledObavjestenja::prikazi(std::to_string(clanId), "clan");
+                UpravljanjePersonalnim::prikaziMeniClana(nalog);
             }
             else if (izbor == 3)
             {
                 UpravljanjeNapretkom::prikaziPregledClana(nalog);
             }
-            else if (izbor == 2)
+            else if (izbor == 4)
             {
-                UpravljanjePersonalnim::prikaziMeniClana(nalog);
+                PregledObavjestenja::prikazi(std::to_string(clanId), "clan");
             }
             else
             {

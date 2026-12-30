@@ -120,17 +120,17 @@ void prikaziMeniTrenera(const KorisnickiNalog &nalog)
         {
             UpravljanjeDostupnoscu::prikaziMeniTrenera(nalog);
         }
-        else if (izbor == 7)
+        else if (izbor == 5)
         {
-            PregledObavjestenja::prikazi(nalog.getKorisnickoIme(), "trener");
+            UpravljanjePersonalnim::prikaziMeniTrenera(nalog);
         }
         else if (izbor == 6)
         {
             UpravljanjeNapretkom::prikaziMeniTrenera(nalog);
         }
-        else if (izbor == 5)
+        else if (izbor == 7)
         {
-            UpravljanjePersonalnim::prikaziMeniTrenera(nalog);
+            PregledObavjestenja::prikazi(nalog.getKorisnickoIme(), "trener");
         }
         else
         {
