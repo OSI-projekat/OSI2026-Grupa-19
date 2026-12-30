@@ -4,6 +4,7 @@
 #include "PrijavaGrupnog.h"
 #include "SkladisteFajlova.h"
 #include "Unos.h"
+#include "UpravljanjeDostupnoscu.h"
 #include "UpravljanjeGrupnimTreninzima.h"
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjeZaposlenima.h"
@@ -500,11 +501,9 @@ void UpravljanjeZamjenama::ukloniSlobodanPersonalniSlotIOdbijZahtjeve(
     std::time_t datumIVrijemePocetka,
     unsigned int trajanjeMinuti)
 {
-    // TODO (M4 - Issue #20/#21): Ukloniti slobodan personalni slot trenera u ovom terminu
-    // i odbiti sve zahtjeve za personalni trening na cekanju za taj slot uz slanje obavjestenja clanovima.
-    (void)korisnickoImeTrenera;
-    (void)datumIVrijemePocetka;
-    (void)trajanjeMinuti;
+    std::time_t kraj = datumIVrijemePocetka + static_cast<std::time_t>(trajanjeMinuti) * 60;
+    UpravljanjeDostupnoscu::ukloniSlobodneTermineIOdbijZahtjeveUIntervalu(
+        korisnickoImeTrenera, datumIVrijemePocetka, kraj);
 }
 
 std::vector<Zaposleni> UpravljanjeZamjenama::pronadjiSlobodneTrenere(
