@@ -12,6 +12,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <set>
 
 namespace {
   // do pocetka je ostalo 3 sata ili manje, a provjera jos nije uradjena
@@ -20,11 +21,11 @@ namespace {
     return trening.getDatumIVrijemePocetka() - sada <= 3 * 60 * 60;
   }
 
-  bool trebaOtkazati(const GrupniTrening& trening) {
+   bool trebaOtkazati(const GrupniTrening& trening, const std::set<int>& saZahtjevom) {
     std::vector<std::string> prijavljeni = UpravljanjeGrupnimTreninzima::getPrijavljeneClanove(trening.getId());
     if (prijavljeni.size() < trening.getMinUcesnika()) return true;
 
-    return UpravljanjeZamjenama::imaOtvorenZahtjevZaTrening(trening.getId());
+    return saZahtjevom.count(trening.getId()) > 0;
   }
 
   std::string opisTreninga(const GrupniTrening& trening) {
@@ -119,6 +120,12 @@ void OtkazivanjeTreninga::provjeriOtkazivanjeTreninga(std::time_t sada) {
   }
   if (!imaPosla) return;
 
+  // zahtjevi se citaju prije zakljucavanja treninga, da dva programa ne bi cekala jedan drugog
+  std::set<int> saZahtjevom;
+  for (const ZahtjevZamjene& zahtjev : UpravljanjeZamjenama::ucitajZahtjeve()) {
+    if (zahtjev.getStatus() == "otvoren") saZahtjevom.insert(zahtjev.getTreningId());
+  }
+
   std::vector<GrupniTrening> otkazani;
   SkladisteFajlova::izmijeniRedove("data/grupni_treninzi.txt", [&](std::vector<std::string>& redovi) {
     for (std::string& red : redovi) {
@@ -126,7 +133,7 @@ void OtkazivanjeTreninga::provjeriOtkazivanjeTreninga(std::time_t sada) {
       if (!trebaProvjeriti(trening, sada)) continue;
 
       trening.setProvjera3hIzvrsena(true);
-      if (trebaOtkazati(trening)) {
+      if (trebaOtkazati(trening, saZahtjevom)) {
         trening.setStatus("otkazan");
         otkazani.push_back(trening);
       }
