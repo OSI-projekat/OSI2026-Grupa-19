@@ -6,7 +6,9 @@
 #include "UpravljanjeNalozima.h"
 #include "UpravljanjePersonalnim.h"
 #include "UpravljanjeZamjenama.h"
-
+#include "FormatPodatka.h"
+#include "Obavjestenje.h"
+#include <cstddef>
 #include <iostream>
 #include <optional>
 #include <string>
@@ -347,6 +349,52 @@ namespace
         });
     }
 
+    // u jednoj koloni fajla zamjenjuje staro korisničko ime novim
+    void zamijeniImeUFajlu(const std::filesystem::path& putanja,
+                           std::size_t kolona,
+                           const std::string& staroIme,
+                           const std::string& novoIme)
+    {
+        SkladisteFajlova::izmijeniRedove(putanja, [&](std::vector<std::string>& redovi)
+        {
+            for (std::string& red : redovi)
+            {
+                std::vector<std::string> polja = FormatPodatka::razdvojiRed(red);
+                if (kolona < polja.size() && polja[kolona] == staroIme)
+                {
+                    polja[kolona] = novoIme;
+                    red = FormatPodatka::spojiRed(polja);
+                }
+            }
+        });
+    }
+
+    // treninzi, paketi i ostali podaci trenera ostaju vezani za njega i poslije promjene imena
+    void prebaciPodatkeNaNovoIme(const std::string& staroIme, const std::string& novoIme)
+    {
+        zamijeniImeUFajlu("data/grupni_treninzi.txt", 2, staroIme, novoIme);
+        zamijeniImeUFajlu("data/clanarine.txt", 14, staroIme, novoIme);
+        zamijeniImeUFajlu("data/termini_dostupnosti.txt", 1, staroIme, novoIme);
+        zamijeniImeUFajlu("data/zahtjevi_personalnih.txt", 2, staroIme, novoIme);
+        zamijeniImeUFajlu("data/zahtjevi_zamjene.txt", 2, staroIme, novoIme);
+        zamijeniImeUFajlu("data/zahtjevi_zamjene.txt", 3, staroIme, novoIme);
+        zamijeniImeUFajlu("data/napredak.txt", 2, staroIme, novoIme);
+
+        // u obavještenjima ista kolona sadrži i ID člana, pa se provjerava i uloga
+        SkladisteFajlova::izmijeniRedove("data/obavjestenja.txt", [&](std::vector<std::string>& redovi)
+        {
+            for (std::string& red : redovi)
+            {
+                Obavjestenje obavjestenje = Obavjestenje::izReda(red);
+                if (obavjestenje.getUloga() == "trener" && obavjestenje.getKorisnikId() == staroIme)
+                {
+                    obavjestenje.setKorisnikId(novoIme);
+                    red = obavjestenje.uRed();
+                }
+            }
+        });
+    }
+
     void izmijeniNalogZaposlenog(KorisnickiNalog& prijavljeniNalog,
                                  const std::filesystem::path& putanjaNalozi,
                                  const std::filesystem::path& putanjaZaposleni)
@@ -545,6 +593,7 @@ namespace
                         std::nullopt,
                         std::nullopt,
                         std::nullopt);
+                    prebaciPodatkeNaNovoIme(izabranoKorisnickoIme, novoKorisnickoIme);
 
                     if (prijavljeniNalog.getKorisnickoIme() == izabranoKorisnickoIme)
                     {
