@@ -170,6 +170,8 @@ namespace
                     continue;
                 }
 
+                // u fajl se upisuju dvije decimale, pa se i provjera radi na zaokruženom broju
+                broj = std::round(broj * 100.0) / 100.0;
                 if (!dozvoliNulu && broj == 0.0)
                 {
                     std::cout << "Greška: vrijednost mora biti veća od 0.\n";
