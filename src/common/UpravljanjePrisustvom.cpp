@@ -167,15 +167,13 @@ namespace
         });
     }
 
-    void ukloniClanaSaTreningaIListeCekanjaUPeriodu(
+    std::vector<int> ukloniClanaSaTreningaIListeCekanjaUPeriodu(
         int clanId,
         std::time_t pocetakPerioda,
         std::time_t krajPerioda,
         const std::filesystem::path& putanjaTreninzi,
         const std::filesystem::path& putanjaPrijave,
-        const std::filesystem::path& putanjaListaCekanja,
-        const std::filesystem::path& putanjaObavjestenja,
-        const std::filesystem::path& putanjaConfig)
+        const std::filesystem::path& putanjaListaCekanja)
     {
         std::unordered_map<int, GrupniTrening> mapaTreninga;
         for (const GrupniTrening& trening : UpravljanjeGrupnimTreninzima::ucitajTreninge(putanjaTreninzi))
@@ -237,17 +235,7 @@ namespace
             }
         });
 
-        for (int oslobodjeniTreningId : oslobodjeniTreninzi)
-        {
-            UpravljanjePrijavamaGrupnih::oslobodiMjestoZaListuCekanja(
-                oslobodjeniTreningId,
-                putanjaTreninzi,
-                putanjaPrijave,
-                putanjaListaCekanja,
-                putanjaObavjestenja,
-                putanjaConfig,
-                pocetakPerioda);
-        }
+        return oslobodjeniTreninzi;
     }
 }
 
@@ -462,21 +450,23 @@ bool UpravljanjePrisustvom::evidentirajPrisustvo(
 
     ukloniIstekleZabraneIzFajla(clanoviSaIsteklomZabranom, sada, putanjaZabrane);
 
+    std::vector<int> oslobodjeniTreninzi;
     for (const auto& par : novozabranjeniClanovi)
     {
         int zabranjeniClanId = par.first;
         std::time_t datumIsteka = par.second;
 
         upisiZabranuUFajl(zabranjeniClanId, sada, datumIsteka, putanjaZabrane);
-        ukloniClanaSaTreningaIListeCekanjaUPeriodu(
-            zabranjeniClanId,
-            sada,
-            datumIsteka,
-            putanjaTreninzi,
-            putanjaPrijave,
-            putanjaListaCekanja,
-            putanjaObavjestenja,
-            putanjaConfig);
+        for (int oslobodjeniId : ukloniClanaSaTreningaIListeCekanjaUPeriodu(
+                 zabranjeniClanId,
+                 sada,
+                 datumIsteka,
+                 putanjaTreninzi,
+                 putanjaPrijave,
+                 putanjaListaCekanja))
+        {
+            oslobodjeniTreninzi.push_back(oslobodjeniId);
+        }        
 
         std::string tekstObavjestenja =
             "Izrečena vam je 7-dnevna zabrana prijave na grupne treninge zbog 3 nedolaska u roku od 30 dana. "
@@ -490,6 +480,18 @@ bool UpravljanjePrisustvom::evidentirajPrisustvo(
             putanjaObavjestenja);
     }
 
+    // mjesta se nude tek kada su svi članovi sa zabranom uklonjeni sa lista čekanja
+    for (int oslobodjeniId : oslobodjeniTreninzi)
+    {
+        UpravljanjePrijavamaGrupnih::oslobodiMjestoZaListuCekanja(
+            oslobodjeniId,
+            putanjaTreninzi,
+            putanjaPrijave,
+            putanjaListaCekanja,
+            putanjaObavjestenja,
+            putanjaConfig,
+            sada);
+    }
     poruka = "Evidencija prisustva je sačuvana. Broj odsutnih članova: " +
              std::to_string(odsutniClanovi.size()) + ".";
     if (!novozabranjeniClanovi.empty())
