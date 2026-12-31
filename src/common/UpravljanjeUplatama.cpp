@@ -543,9 +543,7 @@ void UpravljanjeUplatama::prebaciPreostaleTermine(
     bool stariTrenerDeaktiviran = false;
     for (const KorisnickiNalog& nalog : UpravljanjeNalozima::ucitajNaloge(putanjaNalozi))
     {
-        if (nalog.getKorisnickoIme() == stariTrener &&
-            nalog.getUloga() == "trener" &&
-            nalog.getStatusAktivnosti() == "neaktivan")
+        if (nalog.getKorisnickoIme() == stariTrener && (nalog.getUloga() != "trener" || nalog.getStatusAktivnosti() == "neaktivan"))
         {
             stariTrenerDeaktiviran = true;
             break;
@@ -615,9 +613,7 @@ void UpravljanjeUplatama::prikaziPrebacivanjePreostalihTermina(
             bool trenerDeaktiviran = false;
             for (const KorisnickiNalog& nalog : nalozi)
             {
-                if (nalog.getKorisnickoIme() == stariTrener &&
-                    nalog.getUloga() == "trener" &&
-                    nalog.getStatusAktivnosti() == "neaktivan")
+                if (nalog.getKorisnickoIme() == stariTrener && (nalog.getUloga() != "trener" || nalog.getStatusAktivnosti() == "neaktivan"))
                 {
                     trenerDeaktiviran = true;
                     break;
