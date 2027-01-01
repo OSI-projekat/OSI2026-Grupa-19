@@ -63,7 +63,9 @@ public:
         const std::filesystem::path& putanjaPrijave = "data/prijave_grupnih.txt",
         const std::filesystem::path& putanjaListaCekanja = "data/lista_cekanja.txt",
         const std::filesystem::path& putanjaObavjestenja = "data/obavjestenja.txt",
-        const std::filesystem::path& putanjaConfig = "data/config.txt");
+        const std::filesystem::path& putanjaConfig = "data/config.txt",
+        const std::filesystem::path& putanjaClanarine = "data/clanarine.txt",
+        const std::filesystem::path& putanjaZabrane = "data/zabrane.txt");
 
     static bool odbijPonudjenoMjesto(
         int clanId,

@@ -999,8 +999,10 @@ bool UpravljanjePrijavamaGrupnih::potvrdiPonudjenoMjesto(
     const std::filesystem::path& putanjaPrijave,
     const std::filesystem::path& putanjaListaCekanja,
     const std::filesystem::path& putanjaObavjestenja,
-    const std::filesystem::path& putanjaConfig)
-{
+    const std::filesystem::path& putanjaConfig,
+    const std::filesystem::path& putanjaClanarine,
+    const std::filesystem::path& putanjaZabrane)
+    {
     if (clanId <= 0 || treningId <= 0)
     {
         poruka = "Neispravan ID člana ili treninga.";
@@ -1012,6 +1014,9 @@ bool UpravljanjePrijavamaGrupnih::potvrdiPonudjenoMjesto(
     bool treningAktivan = trening.has_value() &&
                           trening->getStatus() == "zakazan" &&
                           trening->getDatumIVrijemePocetka() > sada;
+    // članarina je mogla isteći ili biti zamrznuta dok je član čekao mjesto
+    std::string razlogOdbijanja;
+    bool imaPravo = provjeriClanarinuZaGrupne(clanId, sada, putanjaClanarine, razlogOdbijanja) && provjeriAktivnuZabranu(clanId, sada, putanjaZabrane, razlogOdbijanja);
 
     bool pronadjenaPonuda = false;
     bool isteklaPonuda = false;
@@ -1027,7 +1032,7 @@ bool UpravljanjePrijavamaGrupnih::potvrdiPonudjenoMjesto(
                 zapis.getStatus() == "ponudjeno")
             {
                 pronadjenaPonuda = true;
-                if (!treningAktivan || sada > zapis.getRokPotvrde())
+                if (!treningAktivan || !imaPravo || sada > zapis.getRokPotvrde())
                 {
                     zapis.setStatus("isteklo");
                     red = zapis.uRed();
@@ -1062,7 +1067,7 @@ bool UpravljanjePrijavamaGrupnih::potvrdiPonudjenoMjesto(
                 putanjaObavjestenja,
                 putanjaConfig);
         }
-        poruka = "Potvrda nije moguća: rok za potvrdu ponuđenog mjesta je istekao.";
+        poruka = imaPravo ? "Potvrda nije moguća: rok za potvrdu ponuđenog mjesta je istekao." : razlogOdbijanja;
         return false;
     }
 
