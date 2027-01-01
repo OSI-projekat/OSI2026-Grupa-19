@@ -1,6 +1,7 @@
 #include "OtkazivanjeTreninga.h"
 #include "Dogadjaji.h"
 #include "GrupniTrening.h"
+#include "ListaCekanja.h"
 #include "Obavjestenje.h"
 #include "PrijavaGrupnog.h"
 #include "SkladisteFajlova.h"
@@ -10,6 +11,7 @@
 #include "UpravljanjeZamjenama.h"
 #include "Vrijeme.h"
 #include <iostream>
+#include <map>
 #include <string>
 #include <vector>
 #include <set>
@@ -21,7 +23,7 @@ namespace {
     return trening.getDatumIVrijemePocetka() - sada <= 3 * 60 * 60;
   }
 
-   bool trebaOtkazati(const GrupniTrening& trening, const std::set<int>& saZahtjevom) {
+  bool trebaOtkazati(const GrupniTrening& trening, const std::set<int>& saZahtjevom) {
     std::vector<std::string> prijavljeni = UpravljanjeGrupnimTreninzima::getPrijavljeneClanove(trening.getId());
     if (prijavljeni.size() < trening.getMinUcesnika()) return true;
 
@@ -46,18 +48,21 @@ namespace {
     }
   }
 
-  bool jePrijavljen(int clanId, int treningId) {
+  // treninzi na koje je clan prijavljen
+  std::set<int> treninziClana(int clanId) {
+    std::set<int> treninzi;
     for (const PrijavaGrupnog& prijava : UpravljanjePrijavamaGrupnih::ucitajPrijave()) {
-      if (prijava.getClanId() == clanId && prijava.getTreningId() == treningId && prijava.getStatus() == "prijavljen") return true;
+      if (prijava.getClanId() == clanId && prijava.getStatus() == "prijavljen") treninzi.insert(prijava.getTreningId());
     }
-    return false;
+    return treninzi;
   }
 
   // otkazani treninzi na koje je clan bio prijavljen
   std::vector<GrupniTrening> nadjiOtkazane(int clanId) {
     std::vector<GrupniTrening> otkazani;
+    std::set<int> prijavljen = treninziClana(clanId);
     for (const GrupniTrening& trening : UpravljanjeGrupnimTreninzima::ucitajTreninge()) {
-      if (trening.getStatus() == "otkazan" && jePrijavljen(clanId, trening.getId())) otkazani.push_back(trening);
+      if (trening.getStatus() == "otkazan" && prijavljen.count(trening.getId()) > 0) otkazani.push_back(trening);
     }
     return otkazani;
   }
@@ -66,13 +71,28 @@ namespace {
   std::vector<GrupniTrening> nadjiSlobodne(int clanId, const std::string& tipTreninga) {
     std::vector<GrupniTrening> slobodni;
     std::time_t sada = vrijeme::trenutnoVrijeme();
+
+    // fajlovi se citaju samo jednom, prije petlje
+    std::set<int> prijavljen;
+    std::map<int, unsigned int> brojPrijavljenih;
+    for (const PrijavaGrupnog& prijava : UpravljanjePrijavamaGrupnih::ucitajPrijave()) {
+      if (prijava.getStatus() != "prijavljen") continue;
+      brojPrijavljenih[prijava.getTreningId()]++;
+      if (prijava.getClanId() == clanId) prijavljen.insert(prijava.getTreningId());
+    }
+
+    std::set<int> imaCekanje;
+    for (const ListaCekanja& zapis : UpravljanjePrijavamaGrupnih::ucitajListuCekanja()) {
+      if (zapis.getStatus() == "ceka" || zapis.getStatus() == "ponudjeno") imaCekanje.insert(zapis.getTreningId());
+    }
+
     for (const GrupniTrening& trening : UpravljanjeGrupnimTreninzima::ucitajTreninge()) {
       if (trening.getStatus() != "zakazan" || trening.getTipTreninga() != tipTreninga) continue;
-      if (trening.getDatumIVrijemePocetka() <= sada || jePrijavljen(clanId, trening.getId())) continue;
+      if (trening.getDatumIVrijemePocetka() <= sada || prijavljen.count(trening.getId()) > 0) continue;
 
       // ako neko vec ceka mjesto, termin nije slobodan
-      if (!UpravljanjeGrupnimTreninzima::getClanoveNaListiCekanja(trening.getId()).empty()) continue;
-      if (UpravljanjeGrupnimTreninzima::getPrijavljeneClanove(trening.getId()).size() >= trening.getMaxUcesnika()) continue;
+      if (imaCekanje.count(trening.getId()) > 0) continue;
+      if (brojPrijavljenih[trening.getId()] >= trening.getMaxUcesnika()) continue;
 
       slobodni.push_back(trening);
     }
