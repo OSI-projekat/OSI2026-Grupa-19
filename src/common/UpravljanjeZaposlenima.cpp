@@ -687,7 +687,11 @@ namespace
                             std::nullopt,
                             novaSpecijalizacija);
                     }
-
+                    // zaposleni više nije trener, pa se njegovi treninzi obrađuju kao kod deaktivacije
+                    if (staraUloga == "trener")
+                    {
+                        UpravljanjeZaposlenima::obradiDeaktivacijuTrenera(izabranoKorisnickoIme);
+                    }
                     if (prijavljeniNalog.getKorisnickoIme() == izabranoKorisnickoIme)
                     {
                         prijavljeniNalog.setUloga(novaUloga);
