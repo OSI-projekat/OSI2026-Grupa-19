@@ -34,6 +34,7 @@ namespace
         return clanarina.getTip() == "personalni" &&
                clanarina.getStatus() == "aktivan" &&
                clanarina.getKorisnickoImeTrenera() == trenerId &&
+               clanarina.getDatumPocetka() <= vrijeme::trenutnoVrijeme() &&
                clanarina.getPreostaloTermina() > 0;
     }
 
