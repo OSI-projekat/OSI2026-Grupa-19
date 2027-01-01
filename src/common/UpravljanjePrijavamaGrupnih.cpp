@@ -1022,31 +1022,59 @@ bool UpravljanjePrijavamaGrupnih::potvrdiPonudjenoMjesto(
     bool isteklaPonuda = false;
     bool prihvacenaPonuda = false;
 
-    SkladisteFajlova::izmijeniRedove(putanjaListaCekanja, [&](std::vector<std::string>& redovi)
+    // oba fajla se mijenjaju dok su prijave zaključane, da mjesto u međuvremenu ne bi dobio neko drugi
+    SkladisteFajlova::izmijeniRedove(putanjaPrijave, [&](std::vector<std::string>& redovi)
     {
-        for (std::string& red : redovi)
+        SkladisteFajlova::izmijeniRedove(putanjaListaCekanja, [&](std::vector<std::string>& redoviListe)
         {
-            ListaCekanja zapis = ListaCekanja::izReda(red);
-            if (zapis.getTreningId() == treningId &&
-                zapis.getClanId() == clanId &&
-                zapis.getStatus() == "ponudjeno")
+            for (std::string& red : redoviListe)
             {
-                pronadjenaPonuda = true;
-                if (!treningAktivan || !imaPravo || sada > zapis.getRokPotvrde())
+                ListaCekanja zapis = ListaCekanja::izReda(red);
+                if (zapis.getTreningId() == treningId &&
+                    zapis.getClanId() == clanId &&
+                    zapis.getStatus() == "ponudjeno")
                 {
-                    zapis.setStatus("isteklo");
-                    red = zapis.uRed();
-                    isteklaPonuda = true;
+                    pronadjenaPonuda = true;
+                    if (!treningAktivan || !imaPravo || sada > zapis.getRokPotvrde())
+                    {
+                        zapis.setStatus("isteklo");
+                        red = zapis.uRed();
+                        isteklaPonuda = true;
+                    }
+                    else
+                    {
+                        zapis.setStatus("prihvaceno");
+                        red = zapis.uRed();
+                        prihvacenaPonuda = true;
+                    }
+                    break;
                 }
-                else
-                {
-                    zapis.setStatus("prihvaceno");
-                    red = zapis.uRed();
-                    prihvacenaPonuda = true;
-                }
-                break;
+            }
+        });
+
+        if (!prihvacenaPonuda)
+        {
+            return;
+        }
+
+        int najveciId = 0;
+        for (const std::string& red : redovi)
+        {
+            PrijavaGrupnog postojeca = PrijavaGrupnog::izReda(red);
+            if (postojeca.getId() > najveciId)
+            {
+                najveciId = postojeca.getId();
+            }
+            if (postojeca.getTreningId() == treningId &&
+                postojeca.getClanId() == clanId &&
+                postojeca.getStatus() == "prijavljen")
+            {
+                return;
             }
         }
+
+        PrijavaGrupnog novaPrijava(najveciId + 1, treningId, clanId, sada, "prijavljen");
+        redovi.push_back(novaPrijava.uRed());
     });
 
     if (!pronadjenaPonuda)
@@ -1077,27 +1105,6 @@ bool UpravljanjePrijavamaGrupnih::potvrdiPonudjenoMjesto(
         return false;
     }
 
-    SkladisteFajlova::izmijeniRedove(putanjaPrijave, [&](std::vector<std::string>& redovi)
-    {
-        int najveciId = 0;
-        for (const std::string& red : redovi)
-        {
-            PrijavaGrupnog postojeca = PrijavaGrupnog::izReda(red);
-            if (postojeca.getId() > najveciId)
-            {
-                najveciId = postojeca.getId();
-            }
-            if (postojeca.getTreningId() == treningId &&
-                postojeca.getClanId() == clanId &&
-                postojeca.getStatus() == "prijavljen")
-            {
-                return;
-            }
-        }
-
-        PrijavaGrupnog novaPrijava(najveciId + 1, treningId, clanId, sada, "prijavljen");
-        redovi.push_back(novaPrijava.uRed());
-    });
 
     poruka = "Uspješno ste potvrdili dolazak i prijavljeni ste na grupni trening '" +
              trening->getTipTreninga() + "' (" +
